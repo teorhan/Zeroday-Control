@@ -1,0 +1,434 @@
+{
+  "created_at": "2026-10-27T09:57:04.445208+00:00",
+  "model": "qwen2.5-coder:3b",
+  "mode": "local_model",
+  "cases_total": 3,
+  "cases_complete": 3,
+  "candidate_metrics": {
+    "true_positives": 0,
+    "false_negatives": 2,
+    "false_positives": 0,
+    "detection_rate": 0.0,
+    "precision": null,
+    "safe_files_evaluated": 1,
+    "safe_files_with_false_positives": 0,
+    "safe_file_false_positive_rate": 0.0
+  },
+  "supported_metrics": {
+    "true_positives": 0,
+    "false_negatives": 2,
+    "false_positives": 0,
+    "detection_rate": 0.0,
+    "precision": null,
+    "safe_files_evaluated": 1,
+    "safe_files_with_false_positives": 0,
+    "safe_file_false_positive_rate": 0.0
+  },
+  "scoring": "CWE ve beklenen satır aralığıyla bire bir eşleştirme. Şüpheli adaylar candidate_metrics'e dahildir; supported_metrics yalnızca Destekleniyor durumunu sayar. Hatalı/eksik taramalarda eşleşmeyen beklenenler FN sayılır. Güvenli dosya FP oranında yalnızca tamamlanan negatif dosyalar paydadır. Bu ölçüm genel başarı garantisi değildir.",
+  "results": [
+    {
+      "file": "safe_example.py",
+      "sha256": "9daa20f6d5b1904b5c90fa3d20fdeee3d4efbaef48c761ae7545c0d8b947143e",
+      "expected": [],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 9.42,
+      "candidate_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "safe_example.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T09:56:32.314413+00:00",
+        "summary": "Güvenlik açığı tespit edilemedi; bu sonuç kodun tamamen güvenli olduğunu garanti etmez.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "",
+        "steps": [
+          "Parça 1/1 (satır 1–7) — İlk analiz: 0 aday bulgu.",
+          "Parça 1/1 (satır 1–7) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [],
+            "evidence_checks": {},
+            "verification": {
+              "reviews": [],
+              "request_reanalysis": false,
+              "feedback": "Bu kod, güvenlik açısından güvenilir bir şekilde yazılmıştır. find_user işlevi, veritabanı bağlantısını ve kullanıcı adını parametre olarak alır ve bu parametreler güvenilir değildir. Bu parametrelerin güvenilir olabilmesi için, kullanıcı adı doğrulaması veya daha fazla güvenlik önlemleri uygulanmalıdır. Ancak, bu kodun genel olarak güvenilir olduğunu belirtmek için bu önerileri sunuyoruz."
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 7,
+          "lines_analyzed": 7,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "find_user",
+              "line": 4,
+              "end_line": 7,
+              "parameters": [
+                "connection",
+                "username"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "sql_injection_example.py",
+      "sha256": "63f77777e37c6275aa1b0099a33ac905b272d66edb715ff8b084bcc93ef134ac",
+      "expected": [
+        {
+          "cwe": "CWE-89",
+          "start_line": 5,
+          "end_line": 6
+        }
+      ],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 23.31,
+      "candidate_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 5,
+            "end_line": 6
+          }
+        ],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 5,
+            "end_line": 6
+          }
+        ],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "sql_injection_example.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T09:56:55.633961+00:00",
+        "summary": "2 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–6) — İlk analiz: 2 aday bulgu.",
+          "Parça 1/1 (satır 1–6) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–6) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–6) — Yeniden inceleme (1/1): 2 aday bulgu.",
+          "Parça 1/1 (satır 1–6) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "description": "SQL sorgusu, kullanıcı girişi doğrudan sorgu içindeleştirilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur.",
+                "reason": "Kullanıcı girişi doğrudan sorgu içindeleştirilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur.",
+                "fix": "SQL sorgusu parametresi olarak kullanarak kullanıcı girişi güvenilir bir şekilde ekleyin.",
+                "evidence": "query = \"SELECT * FROM users WHERE username = '\" + username + \"'\"",
+                "line": 5,
+                "risk": "Kritik",
+                "cwe": "CWE-89",
+                "id": 1
+              },
+              {
+                "name": "Weak Randomness",
+                "description": "Kodda güvenlik-sensitive weak randomness kullanımı vardır. Bu, kodda güvenli rastgele sayılar kullanılmamıştır.",
+                "reason": "Kodda güvenlik-sensitive weak randomness kullanımı vardır. Bu, kodda güvenli rastgele sayılar kullanılmamıştır.",
+                "fix": "Güvenli rastgele sayılar kullanarak kodu güncelleyin.",
+                "evidence": "Kodda güvenlik-sensitive weak randomness kullanımı vardır. Bu, kodda güvenli rastgele sayılar kullanılmamıştır.",
+                "line": 5,
+                "risk": "Kritik",
+                "cwe": "CWE-33",
+                "id": 2
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    query = \"SELECT * FROM users WHERE username = '\" + username + \"'\""
+              },
+              "2": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    query = \"SELECT * FROM users WHERE username = '\" + username + \"'\""
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "SQL sorgusu doğrudan kullanıcı girişi içindeleştirilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur."
+                },
+                {
+                  "id": 2,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "SQL sorgusu doğrudan kullanıcı girişi içindeleştirilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur. Kodda güvenlik-sensitive weak randomness kullanımı vardır. Bu, kodda güvenli rastgele sayılar kullanılmamıştır."
+            }
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "description": "Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur.",
+                "reason": "Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur.",
+                "fix": "Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmemeli. Bunun yerine parametreli SQL sorguları veya prepared statements kullanmalı.",
+                "evidence": "query = \"SELECT * FROM users WHERE username = '\" + username + \"'\"",
+                "line": 5,
+                "risk": "Kritik",
+                "cwe": "CWE-89",
+                "id": 1
+              },
+              {
+                "name": "Weak Randomness",
+                "description": "Kodda güvenlik-sensitive weak randomness kullanımı vardır. Bu, kodda güvenli rastgele sayılar kullanılmamıştır.",
+                "reason": "Kodda güvenlik-sensitive weak randomness kullanımı vardır. Bu, kodda güvenli rastgele sayılar kullanılmamıştır.",
+                "fix": "Güvenli rastgele sayılar kullanmak için `random` veya `secrets` modüllerini kullanmalı.",
+                "evidence": "Bu satırda güvenlik-sensitive weak randomness kullanımı yok.",
+                "line": 5,
+                "risk": "Kritik",
+                "cwe": "CWE-330",
+                "id": 2
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    query = \"SELECT * FROM users WHERE username = '\" + username + \"'\""
+              },
+              "2": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    query = \"SELECT * FROM users WHERE username = '\" + username + \"'\""
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "SQL Injection riski var. Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmiştir. Bunun yerine parametreli SQL sorguları veya prepared statements kullanmalı."
+                },
+                {
+                  "id": 2,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "SQL Injection riski ve güvenlik-sensitive weak randomness kullanımı var. Kodda güvenlik açığı var. Lütfen kodu düzenleyin ve güvenlik açığıları düzeltin."
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "SQL Injection",
+            "description": "Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur.",
+            "reason": "Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur.",
+            "fix": "Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmemeli. Bunun yerine parametreli SQL sorguları veya prepared statements kullanmalı.",
+            "evidence": "query = \"SELECT * FROM users WHERE username = '\" + username + \"'\"",
+            "line": 5,
+            "risk": "Kritik",
+            "cwe": "CWE-89",
+            "id": 1,
+            "filename": "sql_injection_example.py",
+            "chunk_id": 1,
+            "code": "    query = \"SELECT * FROM users WHERE username = '\" + username + \"'\"",
+            "evidence_valid": true,
+            "evidence_check": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "SQL Injection riski var. Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmiştir. Bunun yerine parametreli SQL sorguları veya prepared statements kullanmalı.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          },
+          {
+            "name": "Weak Randomness",
+            "description": "Kodda güvenlik-sensitive weak randomness kullanımı vardır. Bu, kodda güvenli rastgele sayılar kullanılmamıştır.",
+            "reason": "Kodda güvenlik-sensitive weak randomness kullanımı vardır. Bu, kodda güvenli rastgele sayılar kullanılmamıştır.",
+            "fix": "Güvenli rastgele sayılar kullanmak için `random` veya `secrets` modüllerini kullanmalı.",
+            "evidence": "Bu satırda güvenlik-sensitive weak randomness kullanımı yok.",
+            "line": 5,
+            "risk": "Kritik",
+            "cwe": "CWE-330",
+            "id": 2,
+            "filename": "sql_injection_example.py",
+            "chunk_id": 1,
+            "code": "    query = \"SELECT * FROM users WHERE username = '\" + username + \"'\"",
+            "evidence_valid": false,
+            "evidence_check": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 6,
+          "lines_analyzed": 6,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "find_user",
+              "line": 4,
+              "end_line": 6,
+              "parameters": [
+                "connection",
+                "username"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "command_injection_example.py",
+      "sha256": "8b2e736bc071c66046adc20e6e4074914dcaff3c2f57adae194070894f0643a0",
+      "expected": [
+        {
+          "cwe": "CWE-78",
+          "start_line": 7,
+          "end_line": 7
+        }
+      ],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 8.81,
+      "candidate_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-78",
+            "start_line": 7,
+            "end_line": 7
+          }
+        ],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-78",
+            "start_line": 7,
+            "end_line": 7
+          }
+        ],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "command_injection_example.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T09:57:04.445208+00:00",
+        "summary": "Güvenlik açığı tespit edilemedi; bu sonuç kodun tamamen güvenli olduğunu garanti etmez.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "",
+        "steps": [
+          "Parça 1/1 (satır 1–7) — İlk analiz: 0 aday bulgu.",
+          "Parça 1/1 (satır 1–7) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [],
+            "evidence_checks": {},
+            "verification": {
+              "reviews": [],
+              "request_reanalysis": false,
+              "feedback": "Bu kod, güvenlik açısından güvenli değildir. `os.system` fonksiyonu, kullanıcı tarafından sağlanan herhangi bir parametre kullanarak sistem komutlarını çalıştırır. Bu, bu kodu gerçek bir uygulamada kullanmayın. Bunun yerine, güvenli bir yöntem kullanarak sistem komutlarını çalıştırmanız önerilir. Bu, bu kodu statik analiz içindir ve güvenlik açısından güvenli değildir."
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 7,
+          "lines_analyzed": 7,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "ping_host",
+              "line": 6,
+              "end_line": 7,
+              "parameters": [
+                "user_supplied_host"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [
+            {
+              "module": "os",
+              "alias": "os",
+              "line": 3,
+              "end_line": 3
+            }
+          ],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    }
+  ]
+}

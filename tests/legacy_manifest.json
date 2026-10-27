@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "description": "Korunan ilk sürüm örneklerinin ayrı gerçek model kontrolü.",
+  "cases": [
+    {"file": "safe_example.py", "expected": []},
+    {"file": "sql_injection_example.py", "expected": [{"cwe": "CWE-89", "start_line": 5, "end_line": 6}]},
+    {"file": "command_injection_example.py", "expected": [{"cwe": "CWE-78", "start_line": 7, "end_line": 7}]}
+  ]
+}

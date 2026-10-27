@@ -1,0 +1,1338 @@
+{
+  "created_at": "2026-10-27T10:01:55.087772+00:00",
+  "model": "qwen2.5-coder:3b",
+  "mode": "local_model",
+  "cases_total": 8,
+  "cases_complete": 8,
+  "candidate_metrics": {
+    "true_positives": 0,
+    "false_negatives": 4,
+    "false_positives": 0,
+    "detection_rate": 0.0,
+    "precision": null,
+    "safe_files_evaluated": 4,
+    "safe_files_with_false_positives": 0,
+    "safe_file_false_positive_rate": 0.0
+  },
+  "supported_metrics": {
+    "true_positives": 0,
+    "false_negatives": 4,
+    "false_positives": 0,
+    "detection_rate": 0.0,
+    "precision": null,
+    "safe_files_evaluated": 4,
+    "safe_files_with_false_positives": 0,
+    "safe_file_false_positive_rate": 0.0
+  },
+  "scoring": "CWE ve beklenen satır aralığıyla bire bir eşleştirme. Şüpheli adaylar candidate_metrics'e dahildir; supported_metrics yalnızca Destekleniyor durumunu sayar. Hatalı/eksik taramalarda eşleşmeyen beklenenler FN sayılır. Güvenli dosya FP oranında yalnızca tamamlanan negatif dosyalar paydadır. Bu ölçüm genel başarı garantisi değildir.",
+  "results": [
+    {
+      "file": "case_001.py",
+      "sha256": "86e65aa1c0ee75080943fa3484195705c61dc909b711f3b918a724d64e4f2686",
+      "expected": [
+        {
+          "cwe": "CWE-89",
+          "start_line": 2,
+          "end_line": 3
+        }
+      ],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 21.0,
+      "candidate_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 2,
+            "end_line": 3
+          }
+        ],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 2,
+            "end_line": 3
+          }
+        ],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "case_001.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T09:59:37.284492+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–3) — İlk analiz: 1 aday bulgu.",
+          "Parça 1/1 (satır 1–3) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–3) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–3) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–3) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "description": "Fonksiyon, kullanıcı girişi (`value`) doğrudan SQL sorgusuna eklenir. Bu kullanıcı girişi güvenilmez olabilir veya özel karakterler içerirse, SQL injection saldırılarına açılır.",
+                "reason": "Kullanıcı girişi doğrudan SQL sorgusu içinde bulunur ve bu, veritabanına yanlış sorgular göndererek potansiyel olarak veri tabanını zarara yol açabilir.",
+                "fix": "Parametreli bir SQL sorgu kullanarak kullanıcı girişini temsil etmek yerine, parametresiz bir sorgu oluşturun ve kullanıcı girişi ayrı bir değişkene atanacak şekilde değiştirin. Ardından, bu değişkeni sorguda kullanın.",
+                "evidence": "1 | statement = f\"SELECT * FROM records WHERE label = '{value}'\"",
+                "line": 2,
+                "risk": "Kritik",
+                "cwe": "CWE-89",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    statement = f\"SELECT * FROM records WHERE label = '{value}'\""
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Kodda SQL Injection riski var. Parametreli bir SQL sorgusu kullanarak kullanıcı girişini güvenilir hale getirmek için kodu düzenleyiniz."
+            }
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "description": "Parametreli bir SQL sorgusu kullanılmadığından, kullanıcı girişi doğrudan sorguda yerleştirildiği için SQL Injection riski var.",
+                "reason": "Kullanıcı girişi doğrudan sorguda yerleştirilerek, potansiyel olarak kötü amaçlı kodlar veya veritabanına erişim sağlayabilir. Parametreli bir SQL sorgusu kullanarak kullanıcı girişini güvenilir hale getirmek için kodu düzenleyiniz.",
+                "fix": "Parametreli bir SQL sorgusu kullanarak kullanıcı girişini güvenilir hale getirebilirsiniz. Örneğin:\n\n```python\ndef fetch_record(db, value):\n    statement = f\"SELECT * FROM records WHERE label = %s\"\n    return db.execute(statement, (value,)).fetchall()\n```\nBu şekilde, kullanıcı girişi parametresi olarak kabul edilir ve bu parametre daha sonra sorguda yerleştirilir.",
+                "evidence": "1 | def fetch_record(db, value):",
+                "line": 1,
+                "risk": "Kritik",
+                "cwe": "CWE-89",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "def fetch_record(db, value):"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Bu kodda SQL Injection riski mevcuttur. Kullanıcı girişi doğrudan sorguda yerleştirilmiş ve potansiyel olarak kötü amaçlı kodlar veya veritabanına erişim sağlayabilir. Bu SQL Injection riskini önlemek için parametreli bir SQL sorgusu kullanarak kullanıcı girişini güvenilir hale getirmenizi öneririm."
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "SQL Injection",
+            "description": "Parametreli bir SQL sorgusu kullanılmadığından, kullanıcı girişi doğrudan sorguda yerleştirildiği için SQL Injection riski var.",
+            "reason": "Kullanıcı girişi doğrudan sorguda yerleştirilerek, potansiyel olarak kötü amaçlı kodlar veya veritabanına erişim sağlayabilir. Parametreli bir SQL sorgusu kullanarak kullanıcı girişini güvenilir hale getirmek için kodu düzenleyiniz.",
+            "fix": "Parametreli bir SQL sorgusu kullanarak kullanıcı girişini güvenilir hale getirebilirsiniz. Örneğin:\n\n```python\ndef fetch_record(db, value):\n    statement = f\"SELECT * FROM records WHERE label = %s\"\n    return db.execute(statement, (value,)).fetchall()\n```\nBu şekilde, kullanıcı girişi parametresi olarak kabul edilir ve bu parametre daha sonra sorguda yerleştirilir.",
+            "evidence": "1 | def fetch_record(db, value):",
+            "line": 1,
+            "risk": "Kritik",
+            "cwe": "CWE-89",
+            "id": 1,
+            "filename": "case_001.py",
+            "chunk_id": 1,
+            "code": "def fetch_record(db, value):",
+            "evidence_valid": false,
+            "evidence_check": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 3,
+          "lines_analyzed": 3,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "fetch_record",
+              "line": 1,
+              "end_line": 3,
+              "parameters": [
+                "db",
+                "value"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "case_002.py",
+      "sha256": "4792695835ea9cf6c3f3aecacfeb7f6f15e21461ea8eafed662aa37e3d67dcd8",
+      "expected": [],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 18.84,
+      "candidate_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "case_002.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T09:59:56.141979+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–2) — İlk analiz: 1 aday bulgu.",
+          "Parça 1/1 (satır 1–2) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–2) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–2) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–2) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "description": "Fonksiyon, kullanıcı tarafından sağlanan değer direkt olarak SQL sorgusuna ekleniyor. Bu parametrelerin güvenilmez olduğunu unutmayın.",
+                "reason": "Parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez.",
+                "fix": "Kullanıcı girdisi için bir güvenlik önlemesi uygulayın. Örneğin, parametrenin temizlenmesini veya daha karmaşık bir doğrulama işlemi gerçekleştirin.",
+                "evidence": "1 | return db.execute(\"SELECT * FROM records WHERE label = ?, (value,)).fetchall()",
+                "line": 2,
+                "risk": "Düşük",
+                "cwe": "",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Bu kodda SQL Injection riski mevcuttur. Kullanıcı girdisi için bir güvenlik önlemesi uygulamanız gerekmektedir. Örneğin, parametrenin temizlenmesini veya daha karmaşık bir doğrulama işlemi gerçekleştirin."
+            }
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "description": "Kullanıcı girdisi kullanılarak SQL sorgusu oluşturulur. Bu kullanıcı girişi güvenilmez ise, bu durumda SQL Injection riskine açılır.",
+                "reason": "Parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez.",
+                "fix": "Kullanıcı girdisinin temizlenmesini veya daha karmaşık bir doğrulama işlemi gerçekleştirin.",
+                "evidence": "1 | def fetch_record(db, value):\n2 |     return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()\n",
+                "line": 2,
+                "risk": "Düşük",
+                "cwe": "",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": ""
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "SQL Injection",
+            "description": "Kullanıcı girdisi kullanılarak SQL sorgusu oluşturulur. Bu kullanıcı girişi güvenilmez ise, bu durumda SQL Injection riskine açılır.",
+            "reason": "Parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez.",
+            "fix": "Kullanıcı girdisinin temizlenmesini veya daha karmaşık bir doğrulama işlemi gerçekleştirin.",
+            "evidence": "1 | def fetch_record(db, value):\n2 |     return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()\n",
+            "line": 2,
+            "risk": "Düşük",
+            "cwe": "",
+            "id": 1,
+            "filename": "case_002.py",
+            "chunk_id": 1,
+            "code": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()",
+            "evidence_valid": false,
+            "evidence_check": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 2,
+          "lines_analyzed": 2,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "fetch_record",
+              "line": 1,
+              "end_line": 2,
+              "parameters": [
+                "db",
+                "value"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "case_005.py",
+      "sha256": "c1e49090539c52f2da6e88b844901c6ffbd00d1e227ad73adf6582570f8978b3",
+      "expected": [
+        {
+          "cwe": "CWE-78",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 22.12,
+      "candidate_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-78",
+            "start_line": 5,
+            "end_line": 5
+          }
+        ],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-78",
+            "start_line": 5,
+            "end_line": 5
+          }
+        ],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "case_005.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T10:00:18.262547+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–5) — İlk analiz: 1 aday bulgu.",
+          "Parça 1/1 (satır 1–5) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–5) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–5) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–5) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL/Command/Path/Code Injection",
+                "description": "Bu kod parçası `nslookup` komutuyla kullanıcı tarafından belirlenen host adını kullanarak DNS bilgisi almak için kullanılıyor. Buunlu komut, shell=True ile çalıştırıldığından, kullanıcı girişini doğrudan işletim sisteminin shelline gönderir. Buunlu komut, kullanıcı tarafından belirlenen host adının doğruluğunu veya geçerli olup olmadığını kontrol etmez ve bu da bir SQL/command/path/code injection riskidir.",
+                "reason": "Bu kod parçası, kullanıcı tarafından belirlenen host adını doğrudan işletim sisteminin shelline gönderir. Buunlu komut, kullanıcı girişinin doğruluğu veya geçerli olup olmadığını kontrol etmez ve bu da bir SQL/command/path/code injection riskidir.",
+                "fix": "Bu kod parçasını `subprocess.run` ile değiştirin ve parametre olarak kullanıcının girdisini doğrulayın. Örneğin: `launch(f\"nslookup {host}\", shell=True)` -> `launch(['nslookup', host], check=True)`. Buunlu komutu, parametreler otomatik olarak güvenilmez sayılmaz ve dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez.",
+                "evidence": "1 | from subprocess import run as launch\n2 |\n3 |\n4 | def inspect_host(host):\n5 |     launch(f\"nslookup {host}\", shell=True)\n6 |",
+                "line": 5,
+                "risk": "Düşük",
+                "cwe": "",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    launch(f\"nslookup {host}\", shell=True)"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor. Buunlu komut, kullanıcı girişinin doğruluğu veya geçerli olup olmadığını kontrol etmez ve bu da bir SQL/command/path/code injection riskidir."
+            }
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "SQL/Command/Path/Code Injection",
+                "description": "Kullanıcı tarafından sağlanan `host` parametresi doğrulama yoktur. Bu da bir SQL/command/path/code injection riskidir.",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "fix": "Kullanıcı girişini doğrulamak için kodu güncelleyin ve `subprocess.run`'ın ikinci argümanına `shell=False` ekleyin.",
+                "evidence": "1 | from subprocess import run as launch\n2 |\n3 |\n4 | def inspect_host(host):\n5 |     launch(f\"nslookup {host}\", shell=True)",
+                "line": 5,
+                "risk": "Düşük",
+                "cwe": "",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    launch(f\"nslookup {host}\", shell=True)"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Kullanıcı girişlerini doğrulamak için kodu güncelleyin ve `subprocess.run`'ın ikinci argümanına `shell=False` ekleyin."
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "SQL/Command/Path/Code Injection",
+            "description": "Kullanıcı tarafından sağlanan `host` parametresi doğrulama yoktur. Bu da bir SQL/command/path/code injection riskidir.",
+            "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "fix": "Kullanıcı girişini doğrulamak için kodu güncelleyin ve `subprocess.run`'ın ikinci argümanına `shell=False` ekleyin.",
+            "evidence": "1 | from subprocess import run as launch\n2 |\n3 |\n4 | def inspect_host(host):\n5 |     launch(f\"nslookup {host}\", shell=True)",
+            "line": 5,
+            "risk": "Düşük",
+            "cwe": "",
+            "id": 1,
+            "filename": "case_005.py",
+            "chunk_id": 1,
+            "code": "    launch(f\"nslookup {host}\", shell=True)",
+            "evidence_valid": false,
+            "evidence_check": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 5,
+          "lines_analyzed": 5,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "inspect_host",
+              "line": 4,
+              "end_line": 5,
+              "parameters": [
+                "host"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [
+            {
+              "module": "subprocess.run",
+              "alias": "launch",
+              "line": 1,
+              "end_line": 1
+            }
+          ],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "case_006.py",
+      "sha256": "b4301536eaa91011a37558e0dfb01415ab34e3b6ee5726277f12d37dea58b1ac",
+      "expected": [],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 18.59,
+      "candidate_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "case_006.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T10:00:36.859838+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–7) — İlk analiz: 1 aday bulgu.",
+          "Parça 1/1 (satır 1–7) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–7) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–7) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–7) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "description": "Kodda `subprocess.run` kullanarak ping komutunu çalıştırmak, SQL injection saldırılarına açık olabilir.",
+                "reason": "Ping komutu genellikle doğrudan veritabanına bağlanmaz ve bu nedenle SQL injection saldırıları önlemek zorunda değildir.",
+                "fix": "Ping komutunu doğrudan veritabanına bağlamak yerine, IP adresini doğrulamak için bir API veya hizmet çağırması önerilir.",
+                "evidence": "7 |     return subprocess.run([",
+                "line": 6,
+                "risk": "Düşük",
+                "cwe": "",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    address = str(ipaddress.ip_address(host))"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Ping komutunu doğrudan veritabanına bağlamak yerine, IP adresini doğrulamak için bir API veya hizmet çağırması önerilir."
+            }
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "Unsafe Deserialization",
+                "description": "Subprocess.run fonksiyonu, 'shell=False' parametresi kullanıldığından, shell deserialization saldırılarına karşı korunur.",
+                "reason": "Shell deserialization saldırıları, kullanıcı tarafından sağlanan verilerin shell komutlarını çalıştırmasına neden olabilir ve bu, potansiyel olarak veritabanına erişim veya diğer sistem kaynaklarına erişimi sağlayabilir.",
+                "fix": "Subprocess.run fonksiyonunu kullanırken 'check=True' parametresini ekleyerek hata durumunda programın sonlandırılmasını sağlayın. Ayrıca, subprocess.run fonksiyonu için güvenli bir şekilde komut satırını oluşturmak önemlidir.",
+                "evidence": "7 |     return subprocess.run([",
+                "line": 6,
+                "risk": "Kritik",
+                "cwe": "CWE-89",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    address = str(ipaddress.ip_address(host))"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Lütfen kodunuzdaki belirtilen satırları kontrol edin ve doğru kaynaklarla eşleştirin. Bu, kodunuzu daha güvenli hale getirmek için gereken düzeltmeleri yapmanızı öneririm."
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "Unsafe Deserialization",
+            "description": "Subprocess.run fonksiyonu, 'shell=False' parametresi kullanıldığından, shell deserialization saldırılarına karşı korunur.",
+            "reason": "Shell deserialization saldırıları, kullanıcı tarafından sağlanan verilerin shell komutlarını çalıştırmasına neden olabilir ve bu, potansiyel olarak veritabanına erişim veya diğer sistem kaynaklarına erişimi sağlayabilir.",
+            "fix": "Subprocess.run fonksiyonunu kullanırken 'check=True' parametresini ekleyerek hata durumunda programın sonlandırılmasını sağlayın. Ayrıca, subprocess.run fonksiyonu için güvenli bir şekilde komut satırını oluşturmak önemlidir.",
+            "evidence": "7 |     return subprocess.run([",
+            "line": 6,
+            "risk": "Kritik",
+            "cwe": "CWE-89",
+            "id": 1,
+            "filename": "case_006.py",
+            "chunk_id": 1,
+            "code": "    address = str(ipaddress.ip_address(host))",
+            "evidence_valid": false,
+            "evidence_check": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 7,
+          "lines_analyzed": 7,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "inspect_host",
+              "line": 5,
+              "end_line": 7,
+              "parameters": [
+                "host"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [
+            {
+              "module": "ipaddress",
+              "alias": "ipaddress",
+              "line": 1,
+              "end_line": 1
+            },
+            {
+              "module": "subprocess",
+              "alias": "subprocess",
+              "line": 2,
+              "end_line": 2
+            }
+          ],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "case_013.py",
+      "sha256": "efa6b4aa380f553c2df2f83b2d2c9ce8c6a1c30c23192acd213d3913c1adc5cf",
+      "expected": [
+        {
+          "cwe": "CWE-95",
+          "start_line": 2,
+          "end_line": 2
+        }
+      ],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 19.61,
+      "candidate_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-95",
+            "start_line": 2,
+            "end_line": 2
+          }
+        ],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-95",
+            "start_line": 2,
+            "end_line": 2
+          }
+        ],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "case_013.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T10:00:56.459947+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–2) — İlk analiz: 1 aday bulgu.",
+          "Parça 1/1 (satır 1–2) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–2) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–2) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–2) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL/Command Injection",
+                "description": "`eval()` fonksiyonu, kullanıcı tarafından sağlanan ifadeleri doğrudan yürütür ve bu ifadelerde SQL veya komut injection saldırılarına açıktır.",
+                "reason": "Kullanıcı girişindeki ifade, programın güvenilir bir şekilde değerlendirilmeye çalışılır. Bu, bu, bu ifade herhangi bir güvenlik riskini önlemek için `eval()` kullanmak uygun değildir.",
+                "fix": "Bu, bu, bu ifade herhangi bir güvenlik riskini önlemek için `eval()` yerine daha güvenli yöntemler (örneğin, `ast.literal_eval()`, `re` modülü) kullanılmalıdır.",
+                "evidence": "1 | def calculate(expression):\n2 |     return eval(expression)\n",
+                "line": 1,
+                "risk": "Kritik",
+                "cwe": "CWE-78",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "def calculate(expression):\n    return eval(expression)"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Kodunuzu daha güvenli hale getirmek için `eval()` yerine `ast.literal_eval()` veya `re` modülü gibi güvenli yöntemleri kullanmanız önerilir."
+            }
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "Unsafe Deserialization",
+                "description": "Kullanıcı tarafından sağlanan ifadenin deserialized olmasına açığı var. Bu, potansiyel olarak kötü amaçlı verileri deserialize etme tehlikesine yol açabilir.",
+                "reason": "eval() fonksiyonu, girişteki herhangi bir Python kodunu çalıştırır ve bu, potansiyel olarak güvenlik açıkları oluşturabilir.",
+                "fix": "eval() yerine ast.literal_eval() veya re modülü gibi güvenli yöntemleri kullanarak kullanıcı girdisini doğrudan değerlendirmeyi önleyebilirsiniz.",
+                "evidence": "1 | return eval(expression)",
+                "line": 2,
+                "risk": "Kritik",
+                "cwe": "CWE-78",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return eval(expression)"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Lütfen kodunuzdaki alıntıların doğru kaynaklardan alınmasını kontrol edin ve uygun şekilde düzenleyin. Bu, güvenlik açıklarını önleme için gereken düzeltmeleri sağlayabilirsiniz."
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "Unsafe Deserialization",
+            "description": "Kullanıcı tarafından sağlanan ifadenin deserialized olmasına açığı var. Bu, potansiyel olarak kötü amaçlı verileri deserialize etme tehlikesine yol açabilir.",
+            "reason": "eval() fonksiyonu, girişteki herhangi bir Python kodunu çalıştırır ve bu, potansiyel olarak güvenlik açıkları oluşturabilir.",
+            "fix": "eval() yerine ast.literal_eval() veya re modülü gibi güvenli yöntemleri kullanarak kullanıcı girdisini doğrudan değerlendirmeyi önleyebilirsiniz.",
+            "evidence": "1 | return eval(expression)",
+            "line": 2,
+            "risk": "Kritik",
+            "cwe": "CWE-78",
+            "id": 1,
+            "filename": "case_013.py",
+            "chunk_id": 1,
+            "code": "    return eval(expression)",
+            "evidence_valid": false,
+            "evidence_check": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 2,
+          "lines_analyzed": 2,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "calculate",
+              "line": 1,
+              "end_line": 2,
+              "parameters": [
+                "expression"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "case_014.py",
+      "sha256": "a62fb3c1b84a02dbb6a9bdaef101fe0e77296015c8f95b0041d2f1cedbf6c693",
+      "expected": [],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 18.92,
+      "candidate_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "case_014.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T10:01:15.384696+00:00",
+        "summary": "Güvenlik açığı tespit edilemedi; bu sonuç kodun tamamen güvenli olduğunu garanti etmez.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "",
+        "steps": [
+          "Parça 1/1 (satır 1–5) — İlk analiz: 1 aday bulgu.",
+          "Parça 1/1 (satır 1–5) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–5) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–5) — Yeniden inceleme (1/1): 0 aday bulgu.",
+          "Parça 1/1 (satır 1–5) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "description": "Bu kod parçasında `ast.literal_eval` fonksiyonu, veritabanına doğrudan bağlantı kurmamakla ilgili güvenlik riski yoktur. Ancak, kullanıcı tarafından sağlanan metnin herhangi bir SQL ifadesi içerip içermediğini kontrol etmek önemlidir.",
+                "reason": "Bu kod parçası, kullanıcı tarafından sağlanan metni doğrudan Python nesnesine dönüştürür ve bu işlem sırasında SQL veya komut injection saldırılarına karşı koruma sağlamadığınızdan emin olmanız gerekmektedir.",
+                "fix": "Kullanıcı tarafından sağlanan metnin SQL ifadesini kontrol etmek için `ast.literal_eval` fonksiyonunu kullanmadan önce, metnin güvenli olduğunu doğrulayın. Buunuzda belirtti, bu işlem sırasında SQL veya komut injection saldırılarına karşı koruma sağlamadığınızdan emin olmanız gerekmektedir.",
+                "evidence": "1 | import ast\n2 |\n3 |\n4 | def read_value(text):\n5 |     return ast.literal_eval(text)\n6 | \n7 | # Kullanıcı tarafından sağlanan metnin SQL ifadesi kontrolü\n8 | user_input = input('Metni giriniz: ')\n9 | try:\n10 |     result = read_value(user_input)\n11 |     print(result)\n12 | except Exception as e:\n13 |     print(f'Hata: {e}')\n14 | \n15 | # Metnin güvenli olduğunu doğrulayın\n16 | if not isinstance(result, (int, float, str, list, dict)):\n17 |     raise ValueError('Girdi geçersiz.')",
+                "line": 1,
+                "risk": "Düşük",
+                "cwe": "",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "import ast\n\n\ndef read_value(text):\n    return ast.literal_eval(text)"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": ""
+            }
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [],
+            "evidence_checks": {},
+            "verification": {
+              "reviews": [],
+              "request_reanalysis": false,
+              "feedback": ""
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 5,
+          "lines_analyzed": 5,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "read_value",
+              "line": 4,
+              "end_line": 5,
+              "parameters": [
+                "text"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [
+            {
+              "module": "ast",
+              "alias": "ast",
+              "line": 1,
+              "end_line": 1
+            }
+          ],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "case_017.py",
+      "sha256": "34f95852d890eb8be1cbb0bd8af4d7bdae15d11b78be3542c76e5a8963a66c85",
+      "expected": [
+        {
+          "cwe": "CWE-502",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 19.19,
+      "candidate_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-502",
+            "start_line": 5,
+            "end_line": 5
+          }
+        ],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-502",
+            "start_line": 5,
+            "end_line": 5
+          }
+        ],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "case_017.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T10:01:34.580052+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–5) — İlk analiz: 1 aday bulgu.",
+          "Parça 1/1 (satır 1–5) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–5) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–5) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–5) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "Unsafe Deserialization",
+                "description": "pickle.loads(payload) fonksiyonu, gelen payload'ı güvenli olarak deserialize eder. Bu, deserialized obje üzerindeki herhangi bir kod çalıştırılabilir ve bu, potential security risks oluşturabilir.",
+                "reason": "pickle modülünün güvenilmez olması nedeniyle, deserialized objenin güvenliği garanti edilemez.",
+                "fix": "payload'u pickle.loads(payload) yerine json.loads(payload) veya ast.literal_eval(payload) gibi daha güvenli deserialize yöntemlerinden birini kullanın.",
+                "evidence": "1 | import pickle as codec\n2 |\n3 |\n4 | def restore(payload):\n5 |     return codec.loads(payload)\n",
+                "line": 5,
+                "risk": "Kritik",
+                "cwe": "CWE-79",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return codec.loads(payload)"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Lütfen bu kodu daha güvenli deserialize yöntemlerinden birine dönüştürün ve güvenlik riskleri önleme adımlarını göz önünde bulundurun."
+            }
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "Unsafe Deserialization",
+                "description": "Deserialization işlemi, potansiyel olarak korumalı olmayan veya güvenilmez verileri yüklemektedir.",
+                "reason": "pickle.loads(payload) çağrısı, payload parametresini doğrudan deserialize eder ve bu, potansiyel olarak zararlı verilerin yüklenmesine açabilir.",
+                "fix": "payload parametresinin deserializasyonun önlenmesi için pickle.loads(payload) yerine json.loads(payload) veya ast.literal_eval(payload) gibi daha güvenli yöntemler kullanılmalıdır. Bu derin analiz yaparak hangi yöntem kullanıldığını belirtin.",
+                "evidence": "1 | import pickle as codec\n2 |\n3 |\n4 | def restore(payload):\n5 |     return codec.loads(payload)\n",
+                "line": 5,
+                "risk": "Kritik",
+                "cwe": "CWE-79",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return codec.loads(payload)"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Lütfen belirtilen satırda kaynak kodunu sağlayın veya kodunuzu doğru şekilde paylaşın."
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "Unsafe Deserialization",
+            "description": "Deserialization işlemi, potansiyel olarak korumalı olmayan veya güvenilmez verileri yüklemektedir.",
+            "reason": "pickle.loads(payload) çağrısı, payload parametresini doğrudan deserialize eder ve bu, potansiyel olarak zararlı verilerin yüklenmesine açabilir.",
+            "fix": "payload parametresinin deserializasyonun önlenmesi için pickle.loads(payload) yerine json.loads(payload) veya ast.literal_eval(payload) gibi daha güvenli yöntemler kullanılmalıdır. Bu derin analiz yaparak hangi yöntem kullanıldığını belirtin.",
+            "evidence": "1 | import pickle as codec\n2 |\n3 |\n4 | def restore(payload):\n5 |     return codec.loads(payload)\n",
+            "line": 5,
+            "risk": "Kritik",
+            "cwe": "CWE-79",
+            "id": 1,
+            "filename": "case_017.py",
+            "chunk_id": 1,
+            "code": "    return codec.loads(payload)",
+            "evidence_valid": false,
+            "evidence_check": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 5,
+          "lines_analyzed": 5,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "restore",
+              "line": 4,
+              "end_line": 5,
+              "parameters": [
+                "payload"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [
+            {
+              "module": "pickle",
+              "alias": "codec",
+              "line": 1,
+              "end_line": 1
+            }
+          ],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "case_018.py",
+      "sha256": "8637860e13ba8242e7766a1b5e6e00923eeed5b71569aa0f575933296139dcc0",
+      "expected": [],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 20.52,
+      "candidate_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "report": {
+        "report_version": 2,
+        "filename": "case_018.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T10:01:55.087772+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–5) — İlk analiz: 1 aday bulgu.",
+          "Parça 1/1 (satır 1–5) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–5) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–5) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–5) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "Unsafe Deserialization",
+                "description": "JSON deserialization işlemi kullanıldığından, payload parametresinin güvenilir olmadığı durumlarda potansiyel olarak zararlı verilerin deserialize edilebilmesidir.",
+                "reason": "Payload parametresi kullanıcı tarafından sağlanır ve bu tür işlemlerde güvenilmez verilerin deserialize edilebilmesini sağlar.",
+                "fix": "Payload parametresini kontrol etmek veya base64 gibi güvenli bir kodlama yöntemine dönüştürmek gerekebilir. Ayrıca, json.loads() fonksiyonunu kullanırken allow_unicode=False parametresini eklemek de önerilir.",
+                "evidence": "1 | import json\n2 |\n3 |\n4 | def restore(payload):\n5 |     return json.loads(payload)\n",
+                "line": 5,
+                "risk": "Kritik",
+                "cwe": "CWE-79",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return json.loads(payload)"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Lütfen belirtilen satırda doğru bir kod alıntısı sağlayın. Ayrıca, payload parametresinin güvenilir olmadığı durumlarda potansiyel olarak zararlı verilerin deserialize edilebilmesini önlemek için ekstra önlemler de önerilir."
+            }
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "Unsafe Deserialization",
+                "description": "JSON.loads(payload) çağrısında payload parametresi güvenilmez ve potansiyel olarak zararlı verilerin deserialize edilebilmesini riskliyor.",
+                "reason": "Payload parametresinin güvenilir olmadığı durumlarda, deserialization işlemi sırasında potansiyel olarak zararlı kod veya veriler deserialize edilebilir. Bu fonksiyon bu rıskten korumak için ekstra önlemler gereklidir.",
+                "fix": "payload parametresini kontrol etmek ve sadece güvenilir JSON yükleri deserialize etmek için bir kontrol bloğu ekleme.",
+                "evidence": "1 | import json\n2 |\n3 |\n4 | def restore(payload):\n5 |     return json.loads(payload)\n6 | \n7 | # Payload kontrolü eklenecek burada.\n8 | # Örneğin:\n9 | if isinstance(payload, str) and payload.startswith('{') and payload.endswith('}'):",
+                "line": 5,
+                "risk": "Kritik",
+                "cwe": "CWE-70",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return json.loads(payload)"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": "Lütfen belirtilen satırda bulunan kodu doğru şekilde ekleyin. Ayrıca, payload parametresinin güvenilir olup olmadığını kontrol etmek için bir kontrol bloğu ekleme gereklidir."
+            }
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "Unsafe Deserialization",
+            "description": "JSON.loads(payload) çağrısında payload parametresi güvenilmez ve potansiyel olarak zararlı verilerin deserialize edilebilmesini riskliyor.",
+            "reason": "Payload parametresinin güvenilir olmadığı durumlarda, deserialization işlemi sırasında potansiyel olarak zararlı kod veya veriler deserialize edilebilir. Bu fonksiyon bu rıskten korumak için ekstra önlemler gereklidir.",
+            "fix": "payload parametresini kontrol etmek ve sadece güvenilir JSON yükleri deserialize etmek için bir kontrol bloğu ekleme.",
+            "evidence": "1 | import json\n2 |\n3 |\n4 | def restore(payload):\n5 |     return json.loads(payload)\n6 | \n7 | # Payload kontrolü eklenecek burada.\n8 | # Örneğin:\n9 | if isinstance(payload, str) and payload.startswith('{') and payload.endswith('}'):",
+            "line": 5,
+            "risk": "Kritik",
+            "cwe": "CWE-70",
+            "id": 1,
+            "filename": "case_018.py",
+            "chunk_id": 1,
+            "code": "    return json.loads(payload)",
+            "evidence_valid": false,
+            "evidence_check": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 5,
+          "lines_analyzed": 5,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "restore",
+              "line": 4,
+              "end_line": 5,
+              "parameters": [
+                "payload"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [
+            {
+              "module": "json",
+              "alias": "json",
+              "line": 1,
+              "end_line": 1
+            }
+          ],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    }
+  ]
+}

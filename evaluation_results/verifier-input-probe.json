@@ -1,0 +1,23 @@
+[
+  {
+    "file": "case_001.py",
+    "response": {
+      "verdict": "reject",
+      "reason": "Bu kod f-string kullanarak kullanıcı girişi doğrudan SQL ifadesine entegre ediyor. Bu SQL injection riskini önlemek için parametre olarak bir ayrı değişken kullanmanız gerekiyor."
+    }
+  },
+  {
+    "file": "case_002.py",
+    "response": {
+      "verdict": "reject",
+      "reason": "Bu kod SQL injection riski içermez. Veritabanı bağlantısı ve sorgu parametreleri doğru olarak kullanıldığından, güvenlik açığı yok."
+    }
+  },
+  {
+    "file": "case_017.py",
+    "response": {
+      "verdict": "reject",
+      "reason": "The code uses `pickle` for deserialization, which can execute arbitrary code if the input payload is not trusted."
+    }
+  }
+]

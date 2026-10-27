@@ -218,3 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Kişisel test kodları ve indirilen kullanıcı raporları
+tests/holdout/*.py
+tests/holdout/manifest.json
+evaluation_results/latest.json
+evaluation_results/holdout.json
+evaluation_results/latest.md
+evaluation_results/holdout.md

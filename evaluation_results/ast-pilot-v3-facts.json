@@ -1,0 +1,1838 @@
+{
+  "created_at": "2026-10-27T10:22:22.126566+00:00",
+  "model": "qwen2.5-coder:3b",
+  "mode": "local_model",
+  "cases_total": 4,
+  "cases_complete": 4,
+  "candidate_metrics": {
+    "true_positives": 0,
+    "false_negatives": 2,
+    "false_positives": 0,
+    "detection_rate": 0.0,
+    "precision": null,
+    "safe_files_evaluated": 2,
+    "safe_files_with_false_positives": 0,
+    "safe_file_false_positive_rate": 0.0
+  },
+  "supported_metrics": {
+    "true_positives": 0,
+    "false_negatives": 2,
+    "false_positives": 0,
+    "detection_rate": 0.0,
+    "precision": null,
+    "safe_files_evaluated": 2,
+    "safe_files_with_false_positives": 0,
+    "safe_file_false_positive_rate": 0.0
+  },
+  "general_type_metrics": {
+    "true_positives": 0,
+    "false_negatives": 2,
+    "false_positives": 0,
+    "detection_rate": 0.0,
+    "precision": null,
+    "safe_files_evaluated": 2,
+    "safe_files_with_false_positives": 0,
+    "safe_file_false_positive_rate": 0.0
+  },
+  "exact_type_line_metrics": {
+    "true_positives": 0,
+    "false_negatives": 2,
+    "false_positives": 0,
+    "detection_rate": 0.0,
+    "precision": null,
+    "safe_files_evaluated": 2,
+    "safe_files_with_false_positives": 0,
+    "safe_file_false_positive_rate": 0.0
+  },
+  "supported_type_line_metrics": {
+    "true_positives": 0,
+    "false_negatives": 2,
+    "false_positives": 0,
+    "detection_rate": 0.0,
+    "precision": null,
+    "safe_files_evaluated": 2,
+    "safe_files_with_false_positives": 0,
+    "safe_file_false_positive_rate": 0.0
+  },
+  "diagnostic_counts": {
+    "model_noticed_but_not_reported": 2,
+    "model_never_reported_type": 0,
+    "model_type_errors": 2,
+    "model_line_errors": 0,
+    "verifier_false_rejections": 2
+  },
+  "scoring": "CWE ve beklenen satır aralığıyla bire bir eşleştirme. Şüpheli adaylar candidate_metrics'e dahildir; supported_metrics yalnızca Destekleniyor durumunu sayar. Hatalı/eksik taramalarda eşleşmeyen beklenenler FN sayılır. Güvenli dosya FP oranında yalnızca tamamlanan negatif dosyalar paydadır. Bu ölçüm genel başarı garantisi değildir.",
+  "results": [
+    {
+      "file": "case_001.py",
+      "sha256": "86e65aa1c0ee75080943fa3484195705c61dc909b711f3b918a724d64e4f2686",
+      "expected": [
+        {
+          "cwe": "CWE-89",
+          "start_line": 2,
+          "end_line": 3
+        }
+      ],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 21.95,
+      "candidate_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 2,
+            "end_line": 3
+          }
+        ],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 2,
+            "end_line": 3
+          }
+        ],
+        "false_positives": []
+      },
+      "general_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 2,
+            "end_line": 3
+          }
+        ],
+        "false_positives": []
+      },
+      "line_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 2,
+            "end_line": 3
+          }
+        ],
+        "false_positives": []
+      },
+      "supported_line_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 2,
+            "end_line": 3
+          }
+        ],
+        "false_positives": []
+      },
+      "diagnostics": {
+        "raw_model_general_score": {
+          "matched": [
+            {
+              "expected": {
+                "cwe": "CWE-89",
+                "start_line": 2,
+                "end_line": 3
+              },
+              "finding": {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "SQL injection risk due to untrusted input in the SQL query.",
+                "reason": "SQL injection risk due to untrusted input in the SQL query.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 3,
+                "end_line": 3,
+                "evidence": "    return db.execute(statement).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": null,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "model_analysis_verdict": "risk",
+                "origin": "ast_candidate",
+                "id": 1
+              }
+            }
+          ],
+          "missed": [],
+          "false_positives": [
+            {
+              "name": "Güvensiz geçici dosya",
+              "category": "unsafe_file",
+              "cwe": "CWE-377",
+              "risk": "Orta",
+              "description": "SQL injection vulnerability in the 'label' parameter.",
+              "reason": "SQL injection vulnerability in the 'label' parameter.",
+              "fix": "Dosyayı atomik oluşturan TemporaryFile/NamedTemporaryFile/mkstemp yöntemlerini kullanın.",
+              "line": 2,
+              "end_line": 2,
+              "evidence": "    statement = f\"SELECT * FROM records WHERE label = '{value}'\"",
+              "candidate_id": null,
+              "original_model_line": 2,
+              "location_normalization": "Bildirilen satırın kaynak ifadesi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "origin": "general_review",
+              "id": 2
+            }
+          ]
+        },
+        "raw_model_line_score": {
+          "matched": [
+            {
+              "expected": {
+                "cwe": "CWE-89",
+                "start_line": 2,
+                "end_line": 3
+              },
+              "finding": {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "SQL injection risk due to untrusted input in the SQL query.",
+                "reason": "SQL injection risk due to untrusted input in the SQL query.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 3,
+                "end_line": 3,
+                "evidence": "    return db.execute(statement).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": null,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "model_analysis_verdict": "risk",
+                "origin": "ast_candidate",
+                "id": 1
+              }
+            }
+          ],
+          "missed": [],
+          "false_positives": [
+            {
+              "name": "Güvensiz geçici dosya",
+              "category": "unsafe_file",
+              "cwe": "CWE-377",
+              "risk": "Orta",
+              "description": "SQL injection vulnerability in the 'label' parameter.",
+              "reason": "SQL injection vulnerability in the 'label' parameter.",
+              "fix": "Dosyayı atomik oluşturan TemporaryFile/NamedTemporaryFile/mkstemp yöntemlerini kullanın.",
+              "line": 2,
+              "end_line": 2,
+              "evidence": "    statement = f\"SELECT * FROM records WHERE label = '{value}'\"",
+              "candidate_id": null,
+              "original_model_line": 2,
+              "location_normalization": "Bildirilen satırın kaynak ifadesi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "origin": "general_review",
+              "id": 2
+            }
+          ]
+        },
+        "model_noticed_but_not_reported": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 2,
+            "end_line": 3
+          }
+        ],
+        "model_never_reported_type": [],
+        "model_type_errors": [
+          {
+            "name": "Güvensiz geçici dosya",
+            "category": "unsafe_file",
+            "cwe": "CWE-377",
+            "risk": "Orta",
+            "description": "SQL injection vulnerability in the 'label' parameter.",
+            "reason": "SQL injection vulnerability in the 'label' parameter.",
+            "fix": "Dosyayı atomik oluşturan TemporaryFile/NamedTemporaryFile/mkstemp yöntemlerini kullanın.",
+            "line": 2,
+            "end_line": 2,
+            "evidence": "    statement = f\"SELECT * FROM records WHERE label = '{value}'\"",
+            "candidate_id": null,
+            "original_model_line": 2,
+            "location_normalization": "Bildirilen satırın kaynak ifadesi",
+            "cwe_source": "Merkezi tür tablosu",
+            "analysis_verdict": "risk",
+            "origin": "general_review",
+            "id": 2
+          }
+        ],
+        "model_line_errors": [],
+        "verifier_false_rejections": [
+          {
+            "expected": {
+              "cwe": "CWE-89",
+              "start_line": 2,
+              "end_line": 3
+            },
+            "finding": {
+              "name": "SQL Injection",
+              "category": "sql_injection",
+              "cwe": "CWE-89",
+              "risk": "Yüksek",
+              "description": "SQL injection risk due to untrusted input in the SQL query.",
+              "reason": "SQL injection risk due to untrusted input in the SQL query.",
+              "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+              "line": 3,
+              "end_line": 3,
+              "evidence": "    return db.execute(statement).fetchall()",
+              "candidate_id": "c1",
+              "original_model_line": null,
+              "location_normalization": "AST adayıyla sabitlendi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "model_analysis_verdict": "risk",
+              "origin": "ast_candidate",
+              "id": 1
+            }
+          }
+        ]
+      },
+      "report": {
+        "report_version": 3,
+        "filename": "case_001.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T10:21:22.047703+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–3) — İlk analiz: 2 aday bulgu.",
+          "Parça 1/1 (satır 1–3) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–3) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–3) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–3) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "SQL injection risk due to untrusted input in the SQL query.",
+                "reason": "SQL injection risk due to untrusted input in the SQL query.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 3,
+                "end_line": 3,
+                "evidence": "    return db.execute(statement).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": null,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "model_analysis_verdict": "risk",
+                "origin": "ast_candidate",
+                "id": 1
+              },
+              {
+                "name": "Güvensiz geçici dosya",
+                "category": "unsafe_file",
+                "cwe": "CWE-377",
+                "risk": "Orta",
+                "description": "SQL injection vulnerability in the 'label' parameter.",
+                "reason": "SQL injection vulnerability in the 'label' parameter.",
+                "fix": "Dosyayı atomik oluşturan TemporaryFile/NamedTemporaryFile/mkstemp yöntemlerini kullanın.",
+                "line": 2,
+                "end_line": 2,
+                "evidence": "    statement = f\"SELECT * FROM records WHERE label = '{value}'\"",
+                "candidate_id": null,
+                "original_model_line": 2,
+                "location_normalization": "Bildirilen satırın kaynak ifadesi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "origin": "general_review",
+                "id": 2
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    return db.execute(statement).fetchall()"
+              },
+              "2": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    statement = f\"SELECT * FROM records WHERE label = '{value}'\""
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "The SQL query is not dynamic and does not use separate parameters. The input value 'value' is directly embedded in the SQL string using f-string interpolation."
+                },
+                {
+                  "id": 2,
+                  "status": "Reddedildi",
+                  "reason": "The proposed fix is not applicable to the given code snippet. The issue described (SQL injection vulnerability) is related to user input handling and parameter binding in SQL queries, which is already addressed by using parameterized query."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": ""
+            },
+            "analysis_trace": [
+              {
+                "candidate_id": "c1",
+                "response": {
+                  "verdict": "risk",
+                  "reason": "SQL injection risk due to untrusted input in the SQL query."
+                },
+                "effective_verdict": "risk",
+                "consistency": ""
+              },
+              {
+                "general_review": {
+                  "findings": [
+                    {
+                      "category": "unsafe_file",
+                      "name": "File inclusion via SQL query",
+                      "line": 2,
+                      "reason": "SQL injection vulnerability in the 'label' parameter."
+                    }
+                  ]
+                }
+              }
+            ],
+            "verification_trace": [
+              {
+                "id": 1,
+                "response": {
+                  "verdict": "reject",
+                  "reason": "The SQL query is not dynamic and does not use separate parameters. The input value 'value' is directly embedded in the SQL string using f-string interpolation."
+                },
+                "effective_verdict": "reject",
+                "consistency": ""
+              },
+              {
+                "id": 2,
+                "response": {
+                  "verdict": "reject",
+                  "reason": "The proposed fix is not applicable to the given code snippet. The issue described (SQL injection vulnerability) is related to user input handling and parameter binding in SQL queries, which is already addressed by using parameterized query."
+                },
+                "effective_verdict": "reject",
+                "consistency": ""
+              }
+            ]
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "The function uses user input directly in the SQL query without proper sanitization.",
+                "reason": "The function uses user input directly in the SQL query without proper sanitization.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 3,
+                "end_line": 3,
+                "evidence": "    return db.execute(statement).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": 2,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "origin": "general_review",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    return db.execute(statement).fetchall()"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "The function uses user input directly in the SQL query without proper sanitization. However, it is not a dynamic SQL injection vulnerability because the parameter `value` is used separately and does not affect the structure of the query."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": ""
+            },
+            "analysis_trace": [
+              {
+                "candidate_id": "c1",
+                "response": {
+                  "verdict": "safe",
+                  "reason": "The function uses a constant query with a separate parameters argument."
+                },
+                "effective_verdict": "safe",
+                "consistency": ""
+              },
+              {
+                "general_review": {
+                  "findings": [
+                    {
+                      "category": "sql_injection",
+                      "name": "SQL Injection in fetch_record",
+                      "line": 2,
+                      "reason": "The function uses user input directly in the SQL query without proper sanitization."
+                    }
+                  ]
+                }
+              }
+            ],
+            "verification_trace": [
+              {
+                "id": 1,
+                "response": {
+                  "verdict": "reject",
+                  "reason": "The function uses user input directly in the SQL query without proper sanitization. However, it is not a dynamic SQL injection vulnerability because the parameter `value` is used separately and does not affect the structure of the query."
+                },
+                "effective_verdict": "reject",
+                "consistency": ""
+              }
+            ]
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "SQL Injection",
+            "category": "sql_injection",
+            "cwe": "CWE-89",
+            "risk": "Yüksek",
+            "description": "The function uses user input directly in the SQL query without proper sanitization.",
+            "reason": "The function uses user input directly in the SQL query without proper sanitization.",
+            "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+            "line": 3,
+            "end_line": 3,
+            "evidence": "    return db.execute(statement).fetchall()",
+            "candidate_id": "c1",
+            "original_model_line": 2,
+            "location_normalization": "AST adayıyla sabitlendi",
+            "cwe_source": "Merkezi tür tablosu",
+            "analysis_verdict": "risk",
+            "origin": "general_review",
+            "id": 1,
+            "filename": "case_001.py",
+            "chunk_id": 1,
+            "code": "    return db.execute(statement).fetchall()",
+            "evidence_valid": true,
+            "evidence_check": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "The function uses user input directly in the SQL query without proper sanitization. However, it is not a dynamic SQL injection vulnerability because the parameter `value` is used separately and does not affect the structure of the query.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "ast_candidates": [
+          {
+            "filename": "case_001.py",
+            "line": 3,
+            "end_line": 3,
+            "function": "fetch_record",
+            "function_start": 1,
+            "function_end": 3,
+            "code": "    return db.execute(statement).fetchall()",
+            "category": "sql_injection",
+            "facts": {
+              "query_is_dynamic": true,
+              "query_expression": "f\"SELECT * FROM records WHERE label = '{value}'\"",
+              "separate_parameters": false
+            },
+            "note": "Sezgisel AST adayı; veri akışı veya açık ispatı değildir.",
+            "candidate_id": "c1"
+          }
+        ],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 3,
+          "lines_analyzed": 3,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "fetch_record",
+              "line": 1,
+              "end_line": 3,
+              "parameters": [
+                "db",
+                "value"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "case_002.py",
+      "sha256": "4792695835ea9cf6c3f3aecacfeb7f6f15e21461ea8eafed662aa37e3d67dcd8",
+      "expected": [],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 18.55,
+      "candidate_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "general_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "line_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "supported_line_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "diagnostics": {
+        "raw_model_general_score": {
+          "matched": [],
+          "missed": [],
+          "false_positives": [
+            {
+              "name": "SQL Injection",
+              "category": "sql_injection",
+              "cwe": "CWE-89",
+              "risk": "Yüksek",
+              "description": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated.",
+              "reason": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated.",
+              "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+              "line": 2,
+              "end_line": 2,
+              "evidence": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()",
+              "candidate_id": "c1",
+              "original_model_line": 1,
+              "location_normalization": "AST adayıyla sabitlendi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "origin": "general_review",
+              "id": 1
+            }
+          ]
+        },
+        "raw_model_line_score": {
+          "matched": [],
+          "missed": [],
+          "false_positives": [
+            {
+              "name": "SQL Injection",
+              "category": "sql_injection",
+              "cwe": "CWE-89",
+              "risk": "Yüksek",
+              "description": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated.",
+              "reason": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated.",
+              "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+              "line": 2,
+              "end_line": 2,
+              "evidence": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()",
+              "candidate_id": "c1",
+              "original_model_line": 1,
+              "location_normalization": "AST adayıyla sabitlendi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "origin": "general_review",
+              "id": 1
+            }
+          ]
+        },
+        "model_noticed_but_not_reported": [],
+        "model_never_reported_type": [],
+        "model_type_errors": [],
+        "model_line_errors": [],
+        "verifier_false_rejections": []
+      },
+      "report": {
+        "report_version": 3,
+        "filename": "case_002.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T10:21:40.587536+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–2) — İlk analiz: 1 aday bulgu.",
+          "Parça 1/1 (satır 1–2) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–2) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–2) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–2) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated.",
+                "reason": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 2,
+                "end_line": 2,
+                "evidence": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": 1,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "origin": "general_review",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": ""
+            },
+            "analysis_trace": [
+              {
+                "candidate_id": "c1",
+                "response": {
+                  "verdict": "safe",
+                  "reason": "Veri akışı ve açık ispat yok."
+                },
+                "effective_verdict": "safe",
+                "consistency": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+              },
+              {
+                "general_review": {
+                  "findings": [
+                    {
+                      "category": "sql_injection",
+                      "name": "SQL Injection in fetch_record",
+                      "line": 1,
+                      "reason": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated."
+                    }
+                  ]
+                }
+              }
+            ],
+            "verification_trace": [
+              {
+                "id": 1,
+                "response": {
+                  "verdict": "reject",
+                  "reason": "The function uses a parameterized query to prevent SQL injection. The value is properly sanitized and validated by the database driver."
+                },
+                "effective_verdict": "safe",
+                "consistency": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+              }
+            ]
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated.",
+                "reason": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 2,
+                "end_line": 2,
+                "evidence": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": 1,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "origin": "general_review",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": ""
+            },
+            "analysis_trace": [
+              {
+                "candidate_id": "c1",
+                "response": {
+                  "verdict": "safe",
+                  "reason": "Sorgu metni sabittir ve dış veri eklenmiyor."
+                },
+                "effective_verdict": "safe",
+                "consistency": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+              },
+              {
+                "general_review": {
+                  "findings": [
+                    {
+                      "category": "sql_injection",
+                      "name": "SQL Injection in fetch_record",
+                      "line": 1,
+                      "reason": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated."
+                    }
+                  ]
+                }
+              }
+            ],
+            "verification_trace": [
+              {
+                "id": 1,
+                "response": {
+                  "verdict": "reject",
+                  "reason": "The function uses a parameterized query to prevent SQL injection. The value is properly sanitized and validated by the database driver."
+                },
+                "effective_verdict": "safe",
+                "consistency": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+              }
+            ]
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "SQL Injection",
+            "category": "sql_injection",
+            "cwe": "CWE-89",
+            "risk": "Yüksek",
+            "description": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated.",
+            "reason": "The function uses a parameterized query to prevent SQL injection, but the value is not properly sanitized or validated.",
+            "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+            "line": 2,
+            "end_line": 2,
+            "evidence": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()",
+            "candidate_id": "c1",
+            "original_model_line": 1,
+            "location_normalization": "AST adayıyla sabitlendi",
+            "cwe_source": "Merkezi tür tablosu",
+            "analysis_verdict": "risk",
+            "origin": "general_review",
+            "id": 1,
+            "filename": "case_002.py",
+            "chunk_id": 1,
+            "code": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()",
+            "evidence_valid": true,
+            "evidence_check": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "ast_candidates": [
+          {
+            "filename": "case_002.py",
+            "line": 2,
+            "end_line": 2,
+            "function": "fetch_record",
+            "function_start": 1,
+            "function_end": 2,
+            "code": "    return db.execute(\"SELECT * FROM records WHERE label = ?\", (value,)).fetchall()",
+            "category": "sql_injection",
+            "facts": {
+              "query_is_dynamic": false,
+              "query_expression": "'SELECT * FROM records WHERE label = ?'",
+              "separate_parameters": true
+            },
+            "note": "Sezgisel AST adayı; veri akışı veya açık ispatı değildir.",
+            "candidate_id": "c1"
+          }
+        ],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 2,
+          "lines_analyzed": 2,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "fetch_record",
+              "line": 1,
+              "end_line": 2,
+              "parameters": [
+                "db",
+                "value"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "case_003.py",
+      "sha256": "0e67692e6100d36fbf7291b6d15715fba44612294a41f158dd8e9118d63f41da",
+      "expected": [
+        {
+          "cwe": "CWE-89",
+          "start_line": 6,
+          "end_line": 7
+        }
+      ],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 22.16,
+      "candidate_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 6,
+            "end_line": 7
+          }
+        ],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 6,
+            "end_line": 7
+          }
+        ],
+        "false_positives": []
+      },
+      "general_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 6,
+            "end_line": 7
+          }
+        ],
+        "false_positives": []
+      },
+      "line_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 6,
+            "end_line": 7
+          }
+        ],
+        "false_positives": []
+      },
+      "supported_line_score": {
+        "matched": [],
+        "missed": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 6,
+            "end_line": 7
+          }
+        ],
+        "false_positives": []
+      },
+      "diagnostics": {
+        "raw_model_general_score": {
+          "matched": [
+            {
+              "expected": {
+                "cwe": "CWE-89",
+                "start_line": 6,
+                "end_line": 7
+              },
+              "finding": {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "SQL injection risk due to dynamic SQL construction without parameter binding.",
+                "reason": "SQL injection risk due to dynamic SQL construction without parameter binding.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 7,
+                "end_line": 7,
+                "evidence": "    return db.execute(statement).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": null,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "model_analysis_verdict": "risk",
+                "origin": "ast_candidate",
+                "id": 1
+              }
+            }
+          ],
+          "missed": [],
+          "false_positives": [
+            {
+              "name": "Güvensiz geçici dosya",
+              "category": "unsafe_file",
+              "cwe": "CWE-377",
+              "risk": "Orta",
+              "description": "The `build_statement` function constructs a SQL query using the input value directly without any sanitization or validation.",
+              "reason": "The `build_statement` function constructs a SQL query using the input value directly without any sanitization or validation.",
+              "fix": "Dosyayı atomik oluşturan TemporaryFile/NamedTemporaryFile/mkstemp yöntemlerini kullanın.",
+              "line": 6,
+              "end_line": 6,
+              "evidence": "    statement = build_statement(supplied)",
+              "candidate_id": null,
+              "original_model_line": 6,
+              "location_normalization": "Bildirilen satırın kaynak ifadesi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "origin": "general_review",
+              "id": 2
+            },
+            {
+              "name": "SQL Injection",
+              "category": "sql_injection",
+              "cwe": "CWE-89",
+              "risk": "Yüksek",
+              "description": "The function uses string formatting to include user input directly into the SQL query without proper sanitization.",
+              "reason": "The function uses string formatting to include user input directly into the SQL query without proper sanitization.",
+              "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+              "line": 2,
+              "end_line": 2,
+              "evidence": "    return \"SELECT * FROM records WHERE label = '%s'\" % value",
+              "candidate_id": null,
+              "original_model_line": 2,
+              "location_normalization": "Bildirilen satırın kaynak ifadesi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "origin": "general_review",
+              "id": 1
+            }
+          ]
+        },
+        "raw_model_line_score": {
+          "matched": [
+            {
+              "expected": {
+                "cwe": "CWE-89",
+                "start_line": 6,
+                "end_line": 7
+              },
+              "finding": {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "SQL injection risk due to dynamic SQL construction without parameter binding.",
+                "reason": "SQL injection risk due to dynamic SQL construction without parameter binding.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 7,
+                "end_line": 7,
+                "evidence": "    return db.execute(statement).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": null,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "model_analysis_verdict": "risk",
+                "origin": "ast_candidate",
+                "id": 1
+              }
+            }
+          ],
+          "missed": [],
+          "false_positives": [
+            {
+              "name": "Güvensiz geçici dosya",
+              "category": "unsafe_file",
+              "cwe": "CWE-377",
+              "risk": "Orta",
+              "description": "The `build_statement` function constructs a SQL query using the input value directly without any sanitization or validation.",
+              "reason": "The `build_statement` function constructs a SQL query using the input value directly without any sanitization or validation.",
+              "fix": "Dosyayı atomik oluşturan TemporaryFile/NamedTemporaryFile/mkstemp yöntemlerini kullanın.",
+              "line": 6,
+              "end_line": 6,
+              "evidence": "    statement = build_statement(supplied)",
+              "candidate_id": null,
+              "original_model_line": 6,
+              "location_normalization": "Bildirilen satırın kaynak ifadesi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "origin": "general_review",
+              "id": 2
+            },
+            {
+              "name": "SQL Injection",
+              "category": "sql_injection",
+              "cwe": "CWE-89",
+              "risk": "Yüksek",
+              "description": "The function uses string formatting to include user input directly into the SQL query without proper sanitization.",
+              "reason": "The function uses string formatting to include user input directly into the SQL query without proper sanitization.",
+              "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+              "line": 2,
+              "end_line": 2,
+              "evidence": "    return \"SELECT * FROM records WHERE label = '%s'\" % value",
+              "candidate_id": null,
+              "original_model_line": 2,
+              "location_normalization": "Bildirilen satırın kaynak ifadesi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "origin": "general_review",
+              "id": 1
+            }
+          ]
+        },
+        "model_noticed_but_not_reported": [
+          {
+            "cwe": "CWE-89",
+            "start_line": 6,
+            "end_line": 7
+          }
+        ],
+        "model_never_reported_type": [],
+        "model_type_errors": [
+          {
+            "name": "Güvensiz geçici dosya",
+            "category": "unsafe_file",
+            "cwe": "CWE-377",
+            "risk": "Orta",
+            "description": "The `build_statement` function constructs a SQL query using the input value directly without any sanitization or validation.",
+            "reason": "The `build_statement` function constructs a SQL query using the input value directly without any sanitization or validation.",
+            "fix": "Dosyayı atomik oluşturan TemporaryFile/NamedTemporaryFile/mkstemp yöntemlerini kullanın.",
+            "line": 6,
+            "end_line": 6,
+            "evidence": "    statement = build_statement(supplied)",
+            "candidate_id": null,
+            "original_model_line": 6,
+            "location_normalization": "Bildirilen satırın kaynak ifadesi",
+            "cwe_source": "Merkezi tür tablosu",
+            "analysis_verdict": "risk",
+            "origin": "general_review",
+            "id": 2
+          }
+        ],
+        "model_line_errors": [],
+        "verifier_false_rejections": [
+          {
+            "expected": {
+              "cwe": "CWE-89",
+              "start_line": 6,
+              "end_line": 7
+            },
+            "finding": {
+              "name": "SQL Injection",
+              "category": "sql_injection",
+              "cwe": "CWE-89",
+              "risk": "Yüksek",
+              "description": "SQL injection risk due to dynamic SQL construction without parameter binding.",
+              "reason": "SQL injection risk due to dynamic SQL construction without parameter binding.",
+              "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+              "line": 7,
+              "end_line": 7,
+              "evidence": "    return db.execute(statement).fetchall()",
+              "candidate_id": "c1",
+              "original_model_line": null,
+              "location_normalization": "AST adayıyla sabitlendi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "model_analysis_verdict": "risk",
+              "origin": "ast_candidate",
+              "id": 1
+            }
+          }
+        ]
+      },
+      "report": {
+        "report_version": 3,
+        "filename": "case_003.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T10:22:02.742919+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–7) — İlk analiz: 2 aday bulgu.",
+          "Parça 1/1 (satır 1–7) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–7) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–7) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–7) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "SQL injection risk due to dynamic SQL construction without parameter binding.",
+                "reason": "SQL injection risk due to dynamic SQL construction without parameter binding.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 7,
+                "end_line": 7,
+                "evidence": "    return db.execute(statement).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": null,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "model_analysis_verdict": "risk",
+                "origin": "ast_candidate",
+                "id": 1
+              },
+              {
+                "name": "Güvensiz geçici dosya",
+                "category": "unsafe_file",
+                "cwe": "CWE-377",
+                "risk": "Orta",
+                "description": "The `build_statement` function constructs a SQL query using the input value directly without any sanitization or validation.",
+                "reason": "The `build_statement` function constructs a SQL query using the input value directly without any sanitization or validation.",
+                "fix": "Dosyayı atomik oluşturan TemporaryFile/NamedTemporaryFile/mkstemp yöntemlerini kullanın.",
+                "line": 6,
+                "end_line": 6,
+                "evidence": "    statement = build_statement(supplied)",
+                "candidate_id": null,
+                "original_model_line": 6,
+                "location_normalization": "Bildirilen satırın kaynak ifadesi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "origin": "general_review",
+                "id": 2
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    return db.execute(statement).fetchall()"
+              },
+              "2": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    statement = build_statement(supplied)"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "The code uses string interpolation to construct the SQL query. This is a common practice in Python for dynamic queries but does not inherently introduce an SQL injection vulnerability if all parts of the query are trusted and properly input"
+                },
+                {
+                  "id": 2,
+                  "status": "Reddedildi",
+                  "reason": "The provided code snippet does not contain any operations that could lead to a race condition or the creation of an unsafe temporary file. The `build_statement` function constructs a SQL query using the input value directly without any sant"
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": ""
+            },
+            "analysis_trace": [
+              {
+                "candidate_id": "c1",
+                "response": {
+                  "verdict": "risk",
+                  "reason": "SQL injection risk due to dynamic SQL construction without parameter binding."
+                },
+                "effective_verdict": "risk",
+                "consistency": ""
+              },
+              {
+                "general_review": {
+                  "findings": [
+                    {
+                      "category": "unsafe_file",
+                      "name": "File inclusion via database query",
+                      "line": 6,
+                      "reason": "The `build_statement` function constructs a SQL query using the input value directly without any sanitization or validation."
+                    }
+                  ]
+                }
+              }
+            ],
+            "verification_trace": [
+              {
+                "id": 1,
+                "response": {
+                  "verdict": "reject",
+                  "reason": "The code uses string interpolation to construct the SQL query. This is a common practice in Python for dynamic queries but does not inherently introduce an SQL injection vulnerability if all parts of the query are trusted and properly input"
+                },
+                "effective_verdict": "reject",
+                "consistency": ""
+              },
+              {
+                "id": 2,
+                "response": {
+                  "verdict": "reject",
+                  "reason": "The provided code snippet does not contain any operations that could lead to a race condition or the creation of an unsafe temporary file. The `build_statement` function constructs a SQL query using the input value directly without any sant"
+                },
+                "effective_verdict": "reject",
+                "consistency": ""
+              }
+            ]
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "The function uses string formatting to include user input directly into the SQL query without proper sanitization.",
+                "reason": "The function uses string formatting to include user input directly into the SQL query without proper sanitization.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 2,
+                "end_line": 2,
+                "evidence": "    return \"SELECT * FROM records WHERE label = '%s'\" % value",
+                "candidate_id": null,
+                "original_model_line": 2,
+                "location_normalization": "Bildirilen satırın kaynak ifadesi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "origin": "general_review",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    return \"SELECT * FROM records WHERE label = '%s'\" % value"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "The function uses parameterized queries instead of string formatting to include user input directly into the SQL query. This prevents SQL injection."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": ""
+            },
+            "analysis_trace": [
+              {
+                "candidate_id": "c1",
+                "response": {
+                  "verdict": "safe",
+                  "reason": "The function fetch_record constructs a SQL statement using string formatting with a constant query and a separate parameters argument."
+                },
+                "effective_verdict": "safe",
+                "consistency": ""
+              },
+              {
+                "general_review": {
+                  "findings": [
+                    {
+                      "category": "sql_injection",
+                      "name": "SQL Injection in build_statement",
+                      "line": 2,
+                      "reason": "The function uses string formatting to include user input directly into the SQL query without proper sanitization."
+                    }
+                  ]
+                }
+              }
+            ],
+            "verification_trace": [
+              {
+                "id": 1,
+                "response": {
+                  "verdict": "reject",
+                  "reason": "The function uses parameterized queries instead of string formatting to include user input directly into the SQL query. This prevents SQL injection."
+                },
+                "effective_verdict": "reject",
+                "consistency": ""
+              }
+            ]
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "SQL Injection",
+            "category": "sql_injection",
+            "cwe": "CWE-89",
+            "risk": "Yüksek",
+            "description": "The function uses string formatting to include user input directly into the SQL query without proper sanitization.",
+            "reason": "The function uses string formatting to include user input directly into the SQL query without proper sanitization.",
+            "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+            "line": 2,
+            "end_line": 2,
+            "evidence": "    return \"SELECT * FROM records WHERE label = '%s'\" % value",
+            "candidate_id": null,
+            "original_model_line": 2,
+            "location_normalization": "Bildirilen satırın kaynak ifadesi",
+            "cwe_source": "Merkezi tür tablosu",
+            "analysis_verdict": "risk",
+            "origin": "general_review",
+            "id": 1,
+            "filename": "case_003.py",
+            "chunk_id": 1,
+            "code": "    return \"SELECT * FROM records WHERE label = '%s'\" % value",
+            "evidence_valid": true,
+            "evidence_check": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "The function uses parameterized queries instead of string formatting to include user input directly into the SQL query. This prevents SQL injection.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "ast_candidates": [
+          {
+            "filename": "case_003.py",
+            "line": 7,
+            "end_line": 7,
+            "function": "fetch_record",
+            "function_start": 5,
+            "function_end": 7,
+            "code": "    return db.execute(statement).fetchall()",
+            "category": "sql_injection",
+            "facts": {
+              "query_is_dynamic": true,
+              "query_expression": "\"SELECT * FROM records WHERE label = '%s'\" % value",
+              "separate_parameters": false
+            },
+            "note": "Sezgisel AST adayı; veri akışı veya açık ispatı değildir.",
+            "candidate_id": "c1"
+          }
+        ],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 7,
+          "lines_analyzed": 7,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "build_statement",
+              "line": 1,
+              "end_line": 2,
+              "parameters": [
+                "value"
+              ]
+            },
+            {
+              "name": "fetch_record",
+              "line": 5,
+              "end_line": 7,
+              "parameters": [
+                "db",
+                "supplied"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    },
+    {
+      "file": "case_004.py",
+      "sha256": "6cdda9b2280508f2d41617078b51b137017c80b7647f041e7bb3715d6c852fe8",
+      "expected": [],
+      "complete": true,
+      "error": "",
+      "duration_seconds": 19.38,
+      "candidate_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "supported_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "general_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "line_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "supported_line_score": {
+        "matched": [],
+        "missed": [],
+        "false_positives": []
+      },
+      "diagnostics": {
+        "raw_model_general_score": {
+          "matched": [],
+          "missed": [],
+          "false_positives": [
+            {
+              "name": "SQL Injection",
+              "category": "sql_injection",
+              "cwe": "CWE-89",
+              "risk": "Yüksek",
+              "description": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands.",
+              "reason": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands.",
+              "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+              "line": 4,
+              "end_line": 4,
+              "evidence": "    return db.execute(statement).fetchall()",
+              "candidate_id": "c1",
+              "original_model_line": 3,
+              "location_normalization": "AST adayıyla sabitlendi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "origin": "general_review",
+              "id": 1
+            }
+          ]
+        },
+        "raw_model_line_score": {
+          "matched": [],
+          "missed": [],
+          "false_positives": [
+            {
+              "name": "SQL Injection",
+              "category": "sql_injection",
+              "cwe": "CWE-89",
+              "risk": "Yüksek",
+              "description": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands.",
+              "reason": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands.",
+              "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+              "line": 4,
+              "end_line": 4,
+              "evidence": "    return db.execute(statement).fetchall()",
+              "candidate_id": "c1",
+              "original_model_line": 3,
+              "location_normalization": "AST adayıyla sabitlendi",
+              "cwe_source": "Merkezi tür tablosu",
+              "analysis_verdict": "risk",
+              "origin": "general_review",
+              "id": 1
+            }
+          ]
+        },
+        "model_noticed_but_not_reported": [],
+        "model_never_reported_type": [],
+        "model_type_errors": [],
+        "model_line_errors": [],
+        "verifier_false_rejections": []
+      },
+      "report": {
+        "report_version": 3,
+        "filename": "case_004.py",
+        "model": "qwen2.5-coder:3b",
+        "created_at": "2026-10-27T10:22:22.126566+00:00",
+        "summary": "1 aday bulgu reddedildi veya kaynak kanıtı eşleşmedi; elle inceleyin.",
+        "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
+        "warning": "Parça 1: Tek yeniden inceleme hakkı kullanıldı; belirsizlikler sürüyor. Elle inceleme gereklidir.",
+        "steps": [
+          "Parça 1/1 (satır 1–4) — İlk analiz: 1 aday bulgu.",
+          "Parça 1/1 (satır 1–4) — Doğrulama tamamlandı.",
+          "Parça 1/1 (satır 1–4) — Doğrulayıcı geri bildirimiyle tek yeniden inceleme istendi.",
+          "Parça 1/1 (satır 1–4) — Yeniden inceleme (1/1): 1 aday bulgu.",
+          "Parça 1/1 (satır 1–4) — Doğrulama tamamlandı."
+        ],
+        "history": [
+          {
+            "chunk_id": 1,
+            "attempt": 1,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands.",
+                "reason": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 4,
+                "end_line": 4,
+                "evidence": "    return db.execute(statement).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": 3,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "origin": "general_review",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    return db.execute(statement).fetchall()"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": ""
+            },
+            "analysis_trace": [
+              {
+                "candidate_id": "c1",
+                "response": {
+                  "verdict": "safe",
+                  "reason": "SQL query is not dynamic and parameters are separate."
+                },
+                "effective_verdict": "safe",
+                "consistency": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+              },
+              {
+                "general_review": {
+                  "findings": [
+                    {
+                      "category": "sql_injection",
+                      "name": "SQL Injection in list_tables function",
+                      "line": 3,
+                      "reason": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands."
+                    }
+                  ]
+                }
+              }
+            ],
+            "verification_trace": [
+              {
+                "id": 1,
+                "response": {
+                  "verdict": "reject",
+                  "reason": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands. However, this code does not use dynamic SQL or parameterized queries, so it’"
+                },
+                "effective_verdict": "safe",
+                "consistency": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+              }
+            ]
+          },
+          {
+            "chunk_id": 1,
+            "attempt": 2,
+            "findings": [
+              {
+                "name": "SQL Injection",
+                "category": "sql_injection",
+                "cwe": "CWE-89",
+                "risk": "Yüksek",
+                "description": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands.",
+                "reason": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands.",
+                "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+                "line": 4,
+                "end_line": 4,
+                "evidence": "    return db.execute(statement).fetchall()",
+                "candidate_id": "c1",
+                "original_model_line": 3,
+                "location_normalization": "AST adayıyla sabitlendi",
+                "cwe_source": "Merkezi tür tablosu",
+                "analysis_verdict": "risk",
+                "origin": "general_review",
+                "id": 1
+              }
+            ],
+            "evidence_checks": {
+              "1": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    return db.execute(statement).fetchall()"
+              }
+            },
+            "verification": {
+              "reviews": [
+                {
+                  "id": 1,
+                  "status": "Reddedildi",
+                  "reason": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+                }
+              ],
+              "request_reanalysis": true,
+              "feedback": ""
+            },
+            "analysis_trace": [
+              {
+                "candidate_id": "c1",
+                "response": {
+                  "verdict": "safe",
+                  "reason": "Sorgu metni yalnızca sabitlerden oluşuyor ve SQL metine dış veri eklenmiyor."
+                },
+                "effective_verdict": "safe",
+                "consistency": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+              },
+              {
+                "general_review": {
+                  "findings": [
+                    {
+                      "category": "sql_injection",
+                      "name": "SQL Injection in list_tables function",
+                      "line": 3,
+                      "reason": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands."
+                    }
+                  ]
+                }
+              }
+            ],
+            "verification_trace": [
+              {
+                "id": 1,
+                "response": {
+                  "verdict": "reject",
+                  "reason": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands. However, this code does not use dynamic SQL or parameterized queries, so it’"
+                },
+                "effective_verdict": "safe",
+                "consistency": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor."
+              }
+            ]
+          }
+        ],
+        "findings": [],
+        "unverified_findings": [
+          {
+            "name": "SQL Injection",
+            "category": "sql_injection",
+            "cwe": "CWE-89",
+            "risk": "Yüksek",
+            "description": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands.",
+            "reason": "The SQL query is constructed using a string format that includes the variable `table`, which could be manipulated by an attacker to execute arbitrary SQL commands.",
+            "fix": "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın.",
+            "line": 4,
+            "end_line": 4,
+            "evidence": "    return db.execute(statement).fetchall()",
+            "candidate_id": "c1",
+            "original_model_line": 3,
+            "location_normalization": "AST adayıyla sabitlendi",
+            "cwe_source": "Merkezi tür tablosu",
+            "analysis_verdict": "risk",
+            "origin": "general_review",
+            "id": 1,
+            "filename": "case_004.py",
+            "chunk_id": 1,
+            "code": "    return db.execute(statement).fetchall()",
+            "evidence_valid": true,
+            "evidence_check": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+            "verification_status": "Reddedildi",
+            "verification_reason": "AST çözümlemesinde sorgu metni yalnızca sabitlerden oluşuyor; SQL metnine dış veri eklenmiyor.",
+            "label": "Olası güvenlik açığı",
+            "chunk_ids": [
+              1
+            ]
+          }
+        ],
+        "errors": [],
+        "ast_candidates": [
+          {
+            "filename": "case_004.py",
+            "line": 4,
+            "end_line": 4,
+            "function": "list_tables",
+            "function_start": 1,
+            "function_end": 4,
+            "code": "    return db.execute(statement).fetchall()",
+            "category": "sql_injection",
+            "facts": {
+              "query_is_dynamic": false,
+              "query_expression": "f'SELECT label FROM {table}'",
+              "separate_parameters": false
+            },
+            "note": "Sezgisel AST adayı; veri akışı veya açık ispatı değildir.",
+            "candidate_id": "c1"
+          }
+        ],
+        "coverage": {
+          "chunks_total": 1,
+          "chunks_completed": 1,
+          "lines_total": 4,
+          "lines_analyzed": 4,
+          "complete": true,
+          "context_limited": false
+        },
+        "structure": {
+          "functions": [
+            {
+              "name": "list_tables",
+              "line": 1,
+              "end_line": 4,
+              "parameters": [
+                "db"
+              ]
+            }
+          ],
+          "classes": [],
+          "imports": [],
+          "limitation": "İsim/çağrı ilişkileri sezgiseldir; parametreler otomatik olarak güvenilmez sayılmaz. Dinamik dispatch, alias gölgeleme ve tam veri akışı çözülmez."
+        }
+      }
+    }
+  ]
+}

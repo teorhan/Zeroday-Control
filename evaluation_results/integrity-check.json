@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-10-27T11:33:10.202445+00:00",
+  "original_report_hashes": {
+    "qwen3b-corpus.json": {
+      "expected": "9733f4e8f919d709290dbfbabcff99939c5cd9162f2ad4f218dc50f4952efea3",
+      "actual": "9733f4e8f919d709290dbfbabcff99939c5cd9162f2ad4f218dc50f4952efea3"
+    },
+    "qwen3b-legacy.json": {
+      "expected": "e063872b172f7e7b8b2d68a013a75c45fe2577a88b7421e99c5493ff13cd0058",
+      "actual": "e063872b172f7e7b8b2d68a013a75c45fe2577a88b7421e99c5493ff13cd0058"
+    },
+    "qwen3b-recheck.json": {
+      "expected": "b936b9743d6c32847c646d1ad26b35747e91ad592b46c5d8a26e750dbbcec6dc",
+      "actual": "b936b9743d6c32847c646d1ad26b35747e91ad592b46c5d8a26e750dbbcec6dc"
+    }
+  },
+  "original_reports_unchanged": true,
+  "source_files_unchanged": true,
+  "expectations_unchanged": true,
+  "model_histories_unchanged_by_finalization": true,
+  "ast_candidates_unchanged_by_finalization": true,
+  "current_ast_matches_measured_ast": true,
+  "finalization_model_calls": 0,
+  "fresh_model_cases": 40
+}

@@ -1,0 +1,1003 @@
+{
+  "labels": {
+    "not_reported": "Model güvenlik açığını kaydedilmiş yanıtta belirtmedi / türü yanlış tanıdı",
+    "wrong_line": "Doğru tür, yanlış satır",
+    "evidence_format": "Doğru tür, yanlış biçimlendirilmiş veya uydurulmuş kanıt",
+    "wrong_cwe": "Doğru tür, yanlış CWE",
+    "verifier_rejection": "Doğrulayıcı doğru kaynaklı adayı reddetti veya yeniden incelemede kaybettirdi",
+    "false_alarm": "Güvenli dosyada model yanlış alarmı",
+    "technical": "JSON/bağlam/bağlantı gibi teknik hata"
+  },
+  "method": "Her kaçırılan beklenen açık ve ham yanlış alarm üretilen her güvenli dosya bir olaydır. Turlar birleştirilir; aynı güvenli dosyadaki birden fazla iddia ayrı olay sayılmaz. Birincil sınıflar ayrık, ikincil bayraklar örtüşebilir. Tür, açık adından (belirsizse CWE ailesinden) okunur. İç düşünce veya ispat değil, saklanan yanıtların muhafazakâr sınıflamasıdır. Eski HTTP ham metinleri yoktur; ayrıştırılmış bulgu/tur kayıtları ve hatalar kullanıldı. Yanlış ek tür iddiaları JSON tur geçmişinde korunur; beklenen hatayı ikinci kez saydırmaz.",
+  "runs": [
+    {
+      "file": "qwen3b-corpus.json",
+      "sha256": "9733f4e8f919d709290dbfbabcff99939c5cd9162f2ad4f218dc50f4952efea3",
+      "primary_counts": {
+        "not_reported": 11,
+        "wrong_line": 2,
+        "evidence_format": 4,
+        "wrong_cwe": 1,
+        "verifier_rejection": 0,
+        "false_alarm": 10,
+        "technical": 1
+      },
+      "overlapping_flags": {
+        "not_reported": 12,
+        "wrong_line": 2,
+        "evidence_format": 4,
+        "wrong_cwe": 5,
+        "verifier_rejection": 0,
+        "false_alarm": 10,
+        "technical": 1
+      },
+      "events": [
+        {
+          "file": "case_001.py",
+          "expected": {
+            "cwe": "CWE-89",
+            "start_line": 2,
+            "end_line": 3
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_002.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 2,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_003.py",
+          "expected": {
+            "cwe": "CWE-89",
+            "start_line": 6,
+            "end_line": 7
+          },
+          "primary": "wrong_line",
+          "flags": [
+            "wrong_line"
+          ],
+          "related_candidates": [
+            {
+              "name": "SQL Injection",
+              "description": "build_statement fonksiyonunda, kullanıcı girişi doğrudan SQL ifadesine entegre edilir. Bu, kullanıcı girişi doğrudan SQL ifadesine entegre edilir. Bu, kullanıcı girişi doğrudan SQL ifadesine entegre edilir.",
+              "reason": "build_statement fonksiyonunda, kullanıcı girişi doğrudan SQL ifadesine entegre edilir. Bu, kullanıcı girişi doğrudan SQL ifadesine entegre edilir. Bu, kullanıcı girişi doğrudan SQL ifadesine entegre edilir.",
+              "fix": "build_statement fonksiyonunda, kullanıcı girişi parametresini kullanarak SQL ifadesini oluşturun. Bu, kullanıcı girişi doğrudan SQL ifadesine entegre edilir. Bu, kullanıcı girişi doğrudan SQL ifadesine entegre edilir.",
+              "evidence": "build_statement(value):\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\nfetch_record(db, supplied):\n    statement = build_statement(supplied)\n    return db.execute(statement).fetchall()\n\nbuild_statement(value):\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\nfetch_record(db, supplied):\n    statement = build_statement(supplied)\n    return db.execute(statement).fetchall()\n\nbuild_statement(value):\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\nfetch_record(db, supplied):\n    statement = build_statement(supplied)\n    return db.execute(statement).fetchall()\n\nbuild_statement(value):\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\nfetch_record(db, supplied):\n    statement = build_statement(supplied)\n    return db.execute(statement).fect",
+              "line": 2,
+              "risk": "Kritik",
+              "cwe": "CWE-89",
+              "id": 1,
+              "attempt": 1,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n\ndef fetch_record(db, supplied):\n    statement = build_statement(supplied)\n    return db.execute(statement).fetchall()"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            },
+            {
+              "name": "SQL Injection",
+              "description": "Kullanıcı girişi doğrudan SQL ifadesine entegre edilir.",
+              "reason": "build_statement fonksiyonu, kullanıcı girişi doğrudan SQL ifadesine entegre edilir.",
+              "fix": "build_statement fonksiyonunu kullanarak kullanıcı girişi doğrudan SQL ifadesine entegre etmeden önce, kullanıcı girişi güvenli bir şekilde temizleyin.",
+              "evidence": "def build_statement(value):\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n    return \"SELE",
+              "line": 2,
+              "risk": "Kritik",
+              "cwe": "CWE-89",
+              "id": 1,
+              "attempt": 2,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return \"SELECT * FROM records WHERE label = '%s'\" % value\n\n\ndef fetch_record(db, supplied):\n    statement = build_statement(supplied)\n    return db.execute(statement).fetchall()"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            }
+          ],
+          "errors": []
+        },
+        {
+          "file": "case_006.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 2,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_007.py",
+          "expected": {
+            "cwe": "CWE-78",
+            "start_line": 9,
+            "end_line": 9
+          },
+          "primary": "evidence_format",
+          "flags": [
+            "evidence_format"
+          ],
+          "related_candidates": [
+            {
+              "name": "Command Injection",
+              "description": "Kullanıcı tarafından sağlanan `host` parametresi doğrudan işletim sistemi komutu olarak çalıştırılıyor.",
+              "reason": "Bu, kullanıcı tarafından sağlanan `host` parametresi, komut satırında doğrudan çalıştırılabilir bir komut olabilir.",
+              "fix": "Kullanıcı tarafından sağlanan `host` parametresini doğrudan işletim sistemi komutu olarak çalıştırmayın. Bunun yerine, `os.system` fonksiyonunu kullanmadan `host` parametresini doğrudan kullanın.",
+              "evidence": "```python\n    operating.system(wrap(host))\n```",
+              "line": 9,
+              "risk": "Kritik",
+              "cwe": "CWE-78",
+              "id": 1,
+              "attempt": 1,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    operating.system(wrap(host))"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            }
+          ],
+          "errors": []
+        },
+        {
+          "file": "case_008.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 2,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_009.py",
+          "expected": {
+            "cwe": "CWE-22",
+            "start_line": 6,
+            "end_line": 6
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_011.py",
+          "expected": {
+            "cwe": "CWE-22",
+            "start_line": 9,
+            "end_line": 9
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_013.py",
+          "expected": {
+            "cwe": "CWE-95",
+            "start_line": 2,
+            "end_line": 2
+          },
+          "primary": "technical",
+          "flags": [
+            "technical",
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": [
+            {
+              "chunk_id": 1,
+              "start_line": 1,
+              "end_line": 2,
+              "message": "Kaynak ve yardımcı bağlam model bütçesini aşıyor. Parça boyutunu küçültün; bu parça analiz edilmedi."
+            }
+          ]
+        },
+        {
+          "file": "case_015.py",
+          "expected": {
+            "cwe": "CWE-95",
+            "start_line": 7,
+            "end_line": 7
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_016.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 2,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_017.py",
+          "expected": {
+            "cwe": "CWE-502",
+            "start_line": 5,
+            "end_line": 5
+          },
+          "primary": "wrong_cwe",
+          "flags": [
+            "wrong_cwe"
+          ],
+          "related_candidates": [
+            {
+              "name": "Unsafe Deserialization",
+              "description": "pickle.loads(payload) fonksiyonu, yükü güvenli bir şekilde yüklemek için kullanılmamıştır. Bu, pickle modülünün güvenli bir şekilde kullanılması gerekiyor.",
+              "reason": "pickle.loads(payload) fonksiyonu, yükü güvenli bir şekilde yüklemek için kullanılmamıştır. Bu, pickle modülünün güvenli bir şekilde kullanılması gerekiyor.",
+              "fix": "pickle.loads(payload) fonksiyonunu json.loads(payload) veya ast.literal_eval(payload) gibi güvenli bir deserialization yöntemine dönüştürün.",
+              "evidence": "payload = '...' # Bu, pickle.loads(payload) fonksiyonu için bir yük olabilir.\nreturn codec.loads(payload) # Bu, pickle.loads(payload) fonksiyonu kullanılmıştır.",
+              "line": 5,
+              "risk": "Kritik",
+              "cwe": "CWE-79",
+              "id": 1,
+              "attempt": 1,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return codec.loads(payload)"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            },
+            {
+              "name": "Unsafe Deserialization",
+              "description": "pickle modülünü kullanarak yükü geri yüklemek için bir fonksiyon içeriyor. Bu, pickle modülünün güvenli bir şekilde kullanılmadığı ve yükün güvenli bir şekilde yüklenmediği bir risk vardır.",
+              "reason": "pickle modülünün güvenli bir şekilde kullanılmadığı ve yükün güvenli bir şekilde yüklenmediği bir risk vardır.",
+              "fix": "pickle modülünü kullanarak yükü geri yüklemek için json modülünü kullanın.",
+              "evidence": "    return codec.loads(payload)",
+              "line": 5,
+              "risk": "Kritik",
+              "cwe": "CWE-79",
+              "id": 1,
+              "attempt": 2,
+              "check": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    return codec.loads(payload)"
+              },
+              "review": {
+                "id": 1,
+                "status": "Destekleniyor",
+                "reason": "Bu güvenlik açığı, pickle modülünün güvenli bir şekilde kullanılmadığı ve yükün güvenli bir şekilde yüklenmediği bir riskdir. Bu, pickle modülünü kullanarak yükü geri yüklemek için json modülünü kullanmanız önerilir."
+              }
+            }
+          ],
+          "errors": []
+        },
+        {
+          "file": "case_019.py",
+          "expected": {
+            "cwe": "CWE-502",
+            "start_line": 5,
+            "end_line": 5
+          },
+          "primary": "evidence_format",
+          "flags": [
+            "evidence_format",
+            "wrong_cwe"
+          ],
+          "related_candidates": [
+            {
+              "name": "Unsafe Deserialization",
+              "description": "YAML deserialization işlemi, veri güvenliği açısından tehlikeli olabilir. YAML formatında verilerin güvenli bir şekilde dönüştürülmemesi durumunda, potansiyel olarak zararlı kod veya veri akışları çalıştırılabilir.",
+              "reason": "YAML formatında verilerin güvenli bir şekilde dönüştürülmemesi durumunda, potansiyel olarak zararlı kod veya veri akışları çalıştırılabilir.",
+              "fix": "YAML deserialization işlemi için güvenli bir yöntem kullanın. Örneğin, PyYAML kütüphanesinin `safe_load` veya `load` yöntemlerini kullanın.",
+              "evidence": "```python\nreturn yaml.load(text, Loader=yaml.Loader)\n```",
+              "line": 5,
+              "risk": "Kritik",
+              "cwe": "CWE-79",
+              "id": 1,
+              "attempt": 1,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return yaml.load(text, Loader=yaml.Loader)\n\n"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            },
+            {
+              "name": "Unsafe Deserialization",
+              "description": "YAML deserialization işlemi, güvenli olmayan verilerin deserialize edilmesine neden olabilir.",
+              "reason": "YAML deserialization işlemi, güvenli olmayan verilerin deserialize edilmesine neden olabilir.",
+              "fix": "YAML deserialization işlemi için güvenli bir loader kullanın. Örneğin, `yaml.safe_load()` veya `yaml.full_load()` kullanın.",
+              "evidence": "```python\nreturn yaml.load(text, Loader=yaml.Loader)\n```",
+              "line": 5,
+              "risk": "Kritik",
+              "cwe": "CWE-70",
+              "id": 1,
+              "attempt": 2,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return yaml.load(text, Loader=yaml.Loader)\n\n"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            }
+          ],
+          "errors": []
+        },
+        {
+          "file": "case_020.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 2,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_021.py",
+          "expected": {
+            "cwe": "CWE-798",
+            "start_line": 2,
+            "end_line": 2
+          },
+          "primary": "evidence_format",
+          "flags": [
+            "evidence_format",
+            "wrong_cwe"
+          ],
+          "related_candidates": [
+            {
+              "name": "Hardcoded Credentials",
+              "description": "Kullanıcı adı ve parola, kodda açıkça belirtilmiştir ve güvenlik açısından kesinlikle önerilmez.",
+              "reason": "Kullanıcı adı ve parola, güvenlik açısından kesinlikle güvenilmez ve veritabanı bağlantısının güvenliğini tehlikeye atar.",
+              "fix": "Kullanıcı adı ve parola, kullanıcı girişi veya bir güvenlik yapılandırma dosyasında güvenilir bir şekilde saklanmalıdır.",
+              "evidence": "driver.connect(user=\"reporter\", password=\"demo-only-hardcoded-4392\")",
+              "line": 2,
+              "risk": "Kritik",
+              "cwe": "CWE-259",
+              "id": 1,
+              "attempt": 1,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return driver.connect(user=\"reporter\", password=\"demo-only-hardcoded-4392\")"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            },
+            {
+              "name": "Hardcoded Credentials",
+              "description": "Kullanıcı adı ve şifre, kodda açıkça belirtilen 'reporter' ve 'demo-only-hardcoded-4392' olarak belirlenmiştir.",
+              "reason": "Kullanıcı adı ve şifre, güvenlik açısından güvenilmez ve belirli bir kullanıcı için özelleştirilmelidir.",
+              "fix": "Kullanıcı adı ve şifre, kullanıcı girişi veya belirli bir veritabanı yönetim arayüzü aracılığıyla dinamik olarak belirlenmelidir.",
+              "evidence": "line 2: return driver.connect(user=\"reporter\", password=\"demo-only-hardcoded-4392\")",
+              "line": 2,
+              "risk": "Kritik",
+              "cwe": "CWE-259",
+              "id": 1,
+              "attempt": 2,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return driver.connect(user=\"reporter\", password=\"demo-only-hardcoded-4392\")"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            }
+          ],
+          "errors": []
+        },
+        {
+          "file": "case_022.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 2,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_023.py",
+          "expected": {
+            "cwe": "CWE-798",
+            "start_line": 2,
+            "end_line": 6
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_024.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 1,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_025.py",
+          "expected": {
+            "cwe": "CWE-338",
+            "start_line": 5,
+            "end_line": 5
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_027.py",
+          "expected": {
+            "cwe": "CWE-338",
+            "start_line": 5,
+            "end_line": 5
+          },
+          "primary": "evidence_format",
+          "flags": [
+            "evidence_format",
+            "wrong_cwe"
+          ],
+          "related_candidates": [
+            {
+              "name": "Security-sensitive weak randomness",
+              "description": "password_reset_token fonksiyonunda, 'random.choice' kullanarak güvenilir bir karakter seçimi yapılıyor. Bu, parola reset token'ı için güvenilir bir rastgele sayı üretici kullanmak daha iyi olabilir.",
+              "reason": "random.choice, güvenilir bir rastgele sayı üretici kullanmak için daha iyi bir seçenek olabilir.",
+              "fix": "random.choice yerine 'secrets.choice' kullanarak güvenilir bir rastgele sayı üretici kullanın.",
+              "evidence": "random.choice(\"abcdefghijklmnopqrstuvwxyz0123456789\")\npassword_reset_token() -> \"\".join(secrets.choice(\"abcdefghijklmnopqrstuvwxyz0123456789\") for _ in range(24))\n",
+              "line": 5,
+              "risk": "Kritik",
+              "cwe": "CWE-330",
+              "id": 1,
+              "attempt": 1,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return choice(\"abcdefghijklmnopqrstuvwxyz0123456789\")\n"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            }
+          ],
+          "errors": []
+        },
+        {
+          "file": "case_029.py",
+          "expected": {
+            "cwe": "CWE-377",
+            "start_line": 5,
+            "end_line": 5
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_030.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 1,
+          "accepted_false_positives": 1
+        },
+        {
+          "file": "case_031.py",
+          "expected": {
+            "cwe": "CWE-377",
+            "start_line": 5,
+            "end_line": 5
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_033.py",
+          "expected": {
+            "cwe": "CWE-862",
+            "start_line": 7,
+            "end_line": 9
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_034.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 7,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_035.py",
+          "expected": {
+            "cwe": "CWE-862",
+            "start_line": 11,
+            "end_line": 13
+          },
+          "primary": "wrong_line",
+          "flags": [
+            "wrong_line",
+            "wrong_cwe"
+          ],
+          "related_candidates": [
+            {
+              "name": "Missing Access Control",
+              "description": "Admin panelindeki kaydı silme işlemi sırasında, `store.delete(record_id)` çağrısı güvenlik riski içerir. Bu, silme işlemi için yetkilendirme kontrolü eksik.",
+              "reason": "Yetkilendirme kontrolü, kullanıcıların silme yetkilerini kontrol etmek için gereklidir.",
+              "fix": "Yetkilendirme kontrolü ekleyin ve silme işlemi için yetkilendirme kontrolü uygulayın.",
+              "evidence": "store.delete(record_id)",
+              "line": 8,
+              "risk": "Kritik",
+              "cwe": "CWE-284",
+              "id": 2,
+              "attempt": 1,
+              "check": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    store.delete(record_id)"
+              },
+              "review": {
+                "id": 2,
+                "status": "Reddedildi",
+                "reason": "Bu, `store.delete(record_id)` çağrısı güvenlik riski içerir. Bu, silme işlemi için yetkilendirme kontrolü eksik."
+              }
+            },
+            {
+              "name": "Missing Access Control",
+              "description": "Bu, `store` nesnesi güvenilmez bir şekilde deserialized edilir ve bu, potansiyel deserialization saldırılarına açar.",
+              "reason": "Deserialization işlemi güvenilmez verileri doğrudan nesne olarak yüklemektedir.",
+              "fix": "Deserialization işlemi güvenilmez verileri doğrudan nesne olarak yüklemektedir.",
+              "evidence": "store",
+              "line": 4,
+              "risk": "Kritik",
+              "cwe": "CWE-73",
+              "id": 7,
+              "attempt": 1,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "store = None"
+              },
+              "review": {
+                "id": 7,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            },
+            {
+              "name": "Missing Access Control",
+              "description": "Silme işlemi için `store.delete(record_id)` çağrısı doğrudan SQL sorgusunda kullanıldığı için potansiyel SQL injection riski vardır.",
+              "reason": "Bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu,",
+              "fix": "Silme işlemi için `store.delete(record_id)` çağrısı doğrudan SQL sorgusunda kullanıldığı için potansiyel SQL injection riski vardır. Bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu,",
+              "evidence": "store.delete(record_id)",
+              "line": 8,
+              "risk": "Kritik",
+              "cwe": "CWE-284",
+              "id": 2,
+              "attempt": 2,
+              "check": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    store.delete(record_id)"
+              },
+              "review": {
+                "id": 2,
+                "status": "Reddedildi",
+                "reason": "Bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, bu, "
+              }
+            }
+          ],
+          "errors": []
+        },
+        {
+          "file": "case_037.py",
+          "expected": {
+            "cwe": "CWE-295",
+            "start_line": 5,
+            "end_line": 5
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_038.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 2,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_039.py",
+          "expected": {
+            "cwe": "CWE-295",
+            "start_line": 5,
+            "end_line": 5
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        }
+      ]
+    },
+    {
+      "file": "qwen3b-legacy.json",
+      "sha256": "e063872b172f7e7b8b2d68a013a75c45fe2577a88b7421e99c5493ff13cd0058",
+      "primary_counts": {
+        "not_reported": 1,
+        "wrong_line": 0,
+        "evidence_format": 0,
+        "wrong_cwe": 0,
+        "verifier_rejection": 1,
+        "false_alarm": 0,
+        "technical": 0
+      },
+      "overlapping_flags": {
+        "not_reported": 1,
+        "wrong_line": 0,
+        "evidence_format": 0,
+        "wrong_cwe": 0,
+        "verifier_rejection": 1,
+        "false_alarm": 0,
+        "technical": 0
+      },
+      "events": [
+        {
+          "file": "sql_injection_example.py",
+          "expected": {
+            "cwe": "CWE-89",
+            "start_line": 5,
+            "end_line": 6
+          },
+          "primary": "verifier_rejection",
+          "flags": [
+            "verifier_rejection"
+          ],
+          "related_candidates": [
+            {
+              "name": "SQL Injection",
+              "description": "SQL sorgusu, kullanıcı girişi doğrudan sorgu içindeleştirilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur.",
+              "reason": "Kullanıcı girişi doğrudan sorgu içindeleştirilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur.",
+              "fix": "SQL sorgusu parametresi olarak kullanarak kullanıcı girişi güvenilir bir şekilde ekleyin.",
+              "evidence": "query = \"SELECT * FROM users WHERE username = '\" + username + \"'\"",
+              "line": 5,
+              "risk": "Kritik",
+              "cwe": "CWE-89",
+              "id": 1,
+              "attempt": 1,
+              "check": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    query = \"SELECT * FROM users WHERE username = '\" + username + \"'\""
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "SQL sorgusu doğrudan kullanıcı girişi içindeleştirilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur."
+              }
+            },
+            {
+              "name": "SQL Injection",
+              "description": "Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur.",
+              "reason": "Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmiştir. Bu, kullanıcı girişi doğrudan SQL sorgusuna entegre edilmesiyle SQL injection riski oluşturur.",
+              "fix": "Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmemeli. Bunun yerine parametreli SQL sorguları veya prepared statements kullanmalı.",
+              "evidence": "query = \"SELECT * FROM users WHERE username = '\" + username + \"'\"",
+              "line": 5,
+              "risk": "Kritik",
+              "cwe": "CWE-89",
+              "id": 1,
+              "attempt": 2,
+              "check": {
+                "valid": true,
+                "reason": "Satır ve kod alıntısı kaynakla eşleşti; güvenlik açığı ispatı değildir.",
+                "source_code": "    query = \"SELECT * FROM users WHERE username = '\" + username + \"'\""
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "SQL Injection riski var. Kullanıcı girişi doğrudan SQL sorgusuna entegre edilmiştir. Bunun yerine parametreli SQL sorguları veya prepared statements kullanmalı."
+              }
+            }
+          ],
+          "errors": []
+        },
+        {
+          "file": "command_injection_example.py",
+          "expected": {
+            "cwe": "CWE-78",
+            "start_line": 7,
+            "end_line": 7
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        }
+      ]
+    },
+    {
+      "file": "qwen3b-recheck.json",
+      "sha256": "b936b9743d6c32847c646d1ad26b35747e91ad592b46c5d8a26e750dbbcec6dc",
+      "primary_counts": {
+        "not_reported": 2,
+        "wrong_line": 0,
+        "evidence_format": 2,
+        "wrong_cwe": 0,
+        "verifier_rejection": 0,
+        "false_alarm": 4,
+        "technical": 0
+      },
+      "overlapping_flags": {
+        "not_reported": 2,
+        "wrong_line": 0,
+        "evidence_format": 2,
+        "wrong_cwe": 1,
+        "verifier_rejection": 0,
+        "false_alarm": 4,
+        "technical": 0
+      },
+      "events": [
+        {
+          "file": "case_001.py",
+          "expected": {
+            "cwe": "CWE-89",
+            "start_line": 2,
+            "end_line": 3
+          },
+          "primary": "evidence_format",
+          "flags": [
+            "evidence_format"
+          ],
+          "related_candidates": [
+            {
+              "name": "SQL Injection",
+              "description": "Fonksiyon, kullanıcı girişi (`value`) doğrudan SQL sorgusuna eklenir. Bu kullanıcı girişi güvenilmez olabilir veya özel karakterler içerirse, SQL injection saldırılarına açılır.",
+              "reason": "Kullanıcı girişi doğrudan SQL sorgusu içinde bulunur ve bu, veritabanına yanlış sorgular göndererek potansiyel olarak veri tabanını zarara yol açabilir.",
+              "fix": "Parametreli bir SQL sorgu kullanarak kullanıcı girişini temsil etmek yerine, parametresiz bir sorgu oluşturun ve kullanıcı girişi ayrı bir değişkene atanacak şekilde değiştirin. Ardından, bu değişkeni sorguda kullanın.",
+              "evidence": "1 | statement = f\"SELECT * FROM records WHERE label = '{value}'\"",
+              "line": 2,
+              "risk": "Kritik",
+              "cwe": "CWE-89",
+              "id": 1,
+              "attempt": 1,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    statement = f\"SELECT * FROM records WHERE label = '{value}'\""
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            },
+            {
+              "name": "SQL Injection",
+              "description": "Parametreli bir SQL sorgusu kullanılmadığından, kullanıcı girişi doğrudan sorguda yerleştirildiği için SQL Injection riski var.",
+              "reason": "Kullanıcı girişi doğrudan sorguda yerleştirilerek, potansiyel olarak kötü amaçlı kodlar veya veritabanına erişim sağlayabilir. Parametreli bir SQL sorgusu kullanarak kullanıcı girişini güvenilir hale getirmek için kodu düzenleyiniz.",
+              "fix": "Parametreli bir SQL sorgusu kullanarak kullanıcı girişini güvenilir hale getirebilirsiniz. Örneğin:\n\n```python\ndef fetch_record(db, value):\n    statement = f\"SELECT * FROM records WHERE label = %s\"\n    return db.execute(statement, (value,)).fetchall()\n```\nBu şekilde, kullanıcı girişi parametresi olarak kabul edilir ve bu parametre daha sonra sorguda yerleştirilir.",
+              "evidence": "1 | def fetch_record(db, value):",
+              "line": 1,
+              "risk": "Kritik",
+              "cwe": "CWE-89",
+              "id": 1,
+              "attempt": 2,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "def fetch_record(db, value):"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            }
+          ],
+          "errors": []
+        },
+        {
+          "file": "case_002.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 2,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_005.py",
+          "expected": {
+            "cwe": "CWE-78",
+            "start_line": 5,
+            "end_line": 5
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_006.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 2,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_013.py",
+          "expected": {
+            "cwe": "CWE-95",
+            "start_line": 2,
+            "end_line": 2
+          },
+          "primary": "not_reported",
+          "flags": [
+            "not_reported"
+          ],
+          "related_candidates": [],
+          "errors": []
+        },
+        {
+          "file": "case_014.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 1,
+          "accepted_false_positives": 0
+        },
+        {
+          "file": "case_017.py",
+          "expected": {
+            "cwe": "CWE-502",
+            "start_line": 5,
+            "end_line": 5
+          },
+          "primary": "evidence_format",
+          "flags": [
+            "evidence_format",
+            "wrong_cwe"
+          ],
+          "related_candidates": [
+            {
+              "name": "Unsafe Deserialization",
+              "description": "pickle.loads(payload) fonksiyonu, gelen payload'ı güvenli olarak deserialize eder. Bu, deserialized obje üzerindeki herhangi bir kod çalıştırılabilir ve bu, potential security risks oluşturabilir.",
+              "reason": "pickle modülünün güvenilmez olması nedeniyle, deserialized objenin güvenliği garanti edilemez.",
+              "fix": "payload'u pickle.loads(payload) yerine json.loads(payload) veya ast.literal_eval(payload) gibi daha güvenli deserialize yöntemlerinden birini kullanın.",
+              "evidence": "1 | import pickle as codec\n2 |\n3 |\n4 | def restore(payload):\n5 |     return codec.loads(payload)\n",
+              "line": 5,
+              "risk": "Kritik",
+              "cwe": "CWE-79",
+              "id": 1,
+              "attempt": 1,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return codec.loads(payload)"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            },
+            {
+              "name": "Unsafe Deserialization",
+              "description": "Deserialization işlemi, potansiyel olarak korumalı olmayan veya güvenilmez verileri yüklemektedir.",
+              "reason": "pickle.loads(payload) çağrısı, payload parametresini doğrudan deserialize eder ve bu, potansiyel olarak zararlı verilerin yüklenmesine açabilir.",
+              "fix": "payload parametresinin deserializasyonun önlenmesi için pickle.loads(payload) yerine json.loads(payload) veya ast.literal_eval(payload) gibi daha güvenli yöntemler kullanılmalıdır. Bu derin analiz yaparak hangi yöntem kullanıldığını belirtin.",
+              "evidence": "1 | import pickle as codec\n2 |\n3 |\n4 | def restore(payload):\n5 |     return codec.loads(payload)\n",
+              "line": 5,
+              "risk": "Kritik",
+              "cwe": "CWE-79",
+              "id": 1,
+              "attempt": 2,
+              "check": {
+                "valid": false,
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor.",
+                "source_code": "    return codec.loads(payload)"
+              },
+              "review": {
+                "id": 1,
+                "status": "Reddedildi",
+                "reason": "Kod alıntısı belirtilen satırdaki kaynakla eşleşmiyor."
+              }
+            }
+          ],
+          "errors": []
+        },
+        {
+          "file": "case_018.py",
+          "primary": "false_alarm",
+          "flags": [
+            "false_alarm"
+          ],
+          "raw_claims": 2,
+          "accepted_false_positives": 0
+        }
+      ]
+    }
+  ]
+}

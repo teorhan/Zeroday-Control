@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "description": "Elle etiketlenmiş geliştirme koleksiyonu; bağımsız başarı garantisi değildir. Beklentiler ajanlara gönderilmez.",
+  "cases": [
+    {
+      "file": "case_001.py",
+      "group": "sql",
+      "variant": "vulnerable",
+      "expected": [
+        {
+          "cwe": "CWE-89",
+          "start_line": 2,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "file": "case_002.py",
+      "group": "sql",
+      "variant": "safe",
+      "expected": []
+    },
+    {
+      "file": "case_003.py",
+      "group": "sql",
+      "variant": "multiple_functions",
+      "expected": [
+        {
+          "cwe": "CWE-89",
+          "start_line": 6,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "file": "case_004.py",
+      "group": "sql",
+      "variant": "false_alarm_control",
+      "expected": []
+    },
+    {
+      "file": "case_005.py",
+      "group": "command",
+      "variant": "vulnerable",
+      "expected": [
+        {
+          "cwe": "CWE-78",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "file": "case_006.py",
+      "group": "command",
+      "variant": "safe",
+      "expected": []
+    },
+    {
+      "file": "case_007.py",
+      "group": "command",
+      "variant": "multiple_functions",
+      "expected": [
+        {
+          "cwe": "CWE-78",
+          "start_line": 9,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "file": "case_008.py",
+      "group": "command",
+      "variant": "false_alarm_control",
+      "expected": []
+    },
+    {
+      "file": "case_009.py",
+      "group": "path",
+      "variant": "vulnerable",
+      "expected": [
+        {
+          "cwe": "CWE-22",
+          "start_line": 6,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "file": "case_010.py",
+      "group": "path",
+      "variant": "safe",
+      "expected": []
+    },
+    {
+      "file": "case_011.py",
+      "group": "path",
+      "variant": "multiple_functions",
+      "expected": [
+        {
+          "cwe": "CWE-22",
+          "start_line": 9,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "file": "case_012.py",
+      "group": "path",
+      "variant": "false_alarm_control",
+      "expected": []
+    },
+    {
+      "file": "case_013.py",
+      "group": "code",
+      "variant": "vulnerable",
+      "expected": [
+        {
+          "cwe": "CWE-95",
+          "start_line": 2,
+          "end_line": 2
+        }
+      ]
+    },
+    {
+      "file": "case_014.py",
+      "group": "code",
+      "variant": "safe",
+      "expected": []
+    },
+    {
+      "file": "case_015.py",
+      "group": "code",
+      "variant": "multiple_functions",
+      "expected": [
+        {
+          "cwe": "CWE-95",
+          "start_line": 7,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "file": "case_016.py",
+      "group": "code",
+      "variant": "false_alarm_control",
+      "expected": []
+    },
+    {
+      "file": "case_017.py",
+      "group": "deserialize",
+      "variant": "vulnerable",
+      "expected": [
+        {
+          "cwe": "CWE-502",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "file": "case_018.py",
+      "group": "deserialize",
+      "variant": "safe",
+      "expected": []
+    },
+    {
+      "file": "case_019.py",
+      "group": "deserialize",
+      "variant": "multiple_functions",
+      "expected": [
+        {
+          "cwe": "CWE-502",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "file": "case_020.py",
+      "group": "deserialize",
+      "variant": "false_alarm_control",
+      "expected": []
+    },
+    {
+      "file": "case_021.py",
+      "group": "credential",
+      "variant": "vulnerable",
+      "expected": [
+        {
+          "cwe": "CWE-798",
+          "start_line": 2,
+          "end_line": 2
+        }
+      ]
+    },
+    {
+      "file": "case_022.py",
+      "group": "credential",
+      "variant": "safe",
+      "expected": []
+    },
+    {
+      "file": "case_023.py",
+      "group": "credential",
+      "variant": "multiple_functions",
+      "expected": [
+        {
+          "cwe": "CWE-798",
+          "start_line": 2,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "file": "case_024.py",
+      "group": "credential",
+      "variant": "false_alarm_control",
+      "expected": []
+    },
+    {
+      "file": "case_025.py",
+      "group": "random",
+      "variant": "vulnerable",
+      "expected": [
+        {
+          "cwe": "CWE-338",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "file": "case_026.py",
+      "group": "random",
+      "variant": "safe",
+      "expected": []
+    },
+    {
+      "file": "case_027.py",
+      "group": "random",
+      "variant": "multiple_functions",
+      "expected": [
+        {
+          "cwe": "CWE-338",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "file": "case_028.py",
+      "group": "random",
+      "variant": "false_alarm_control",
+      "expected": []
+    },
+    {
+      "file": "case_029.py",
+      "group": "file",
+      "variant": "vulnerable",
+      "expected": [
+        {
+          "cwe": "CWE-377",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "file": "case_030.py",
+      "group": "file",
+      "variant": "safe",
+      "expected": []
+    },
+    {
+      "file": "case_031.py",
+      "group": "file",
+      "variant": "multiple_functions",
+      "expected": [
+        {
+          "cwe": "CWE-377",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "file": "case_032.py",
+      "group": "file",
+      "variant": "false_alarm_control",
+      "expected": []
+    },
+    {
+      "file": "case_033.py",
+      "group": "access",
+      "variant": "vulnerable",
+      "expected": [
+        {
+          "cwe": "CWE-862",
+          "start_line": 7,
+          "end_line": 9
+        }
+      ]
+    },
+    {
+      "file": "case_034.py",
+      "group": "access",
+      "variant": "safe",
+      "expected": []
+    },
+    {
+      "file": "case_035.py",
+      "group": "access",
+      "variant": "multiple_functions",
+      "expected": [
+        {
+          "cwe": "CWE-862",
+          "start_line": 11,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "file": "case_036.py",
+      "group": "access",
+      "variant": "false_alarm_control",
+      "expected": []
+    },
+    {
+      "file": "case_037.py",
+      "group": "tls",
+      "variant": "vulnerable",
+      "expected": [
+        {
+          "cwe": "CWE-295",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "file": "case_038.py",
+      "group": "tls",
+      "variant": "safe",
+      "expected": []
+    },
+    {
+      "file": "case_039.py",
+      "group": "tls",
+      "variant": "multiple_functions",
+      "expected": [
+        {
+          "cwe": "CWE-295",
+          "start_line": 5,
+          "end_line": 5
+        }
+      ]
+    },
+    {
+      "file": "case_040.py",
+      "group": "tls",
+      "variant": "false_alarm_control",
+      "expected": []
+    }
+  ]
+}

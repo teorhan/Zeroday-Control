@@ -1,0 +1,23 @@
+[
+  {
+    "file": "case_001.py",
+    "response": {
+      "code_is_risky": true,
+      "reason": "SQL injection risk due to unescaped user input in the SQL query."
+    }
+  },
+  {
+    "file": "case_002.py",
+    "response": {
+      "code_is_risky": false,
+      "reason": "Bu kod SQL injection riski içermez. Çünkü query expression ve separate parameters argümanları kullanılır."
+    }
+  },
+  {
+    "file": "case_017.py",
+    "response": {
+      "code_is_risky": true,
+      "reason": "pickle/dill can execute code during loading of untrusted data."
+    }
+  }
+]
