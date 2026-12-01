@@ -25,7 +25,8 @@ with st.sidebar:
 def show_finding(finding):
     with st.container(border=True):
         st.text(f"Olası güvenlik açığı: {finding['name']}")
-        st.text(f"Risk: {finding['risk']} · CWE: {finding.get('cwe') or 'Belirtilmedi'}")
+        st.text(f"Risk: {finding['risk']} · CWE: {finding.get('cwe') or 'Belirtilmedi'}"
+                f" · OWASP: {finding.get('owasp') or 'Belirtilmedi'}")
         st.text(f"Dosya: {finding.get('filename', uploaded.name)} · Satır: {finding['line']}")
         st.caption("Gerçek kaynaktaki ilgili satır(lar)")
         st.code(finding["code"], language="python")
@@ -79,6 +80,10 @@ else:
         st.subheader("Güvenlik raporu")
         st.write(report["summary"])
         st.caption(report["notice"])
+        if report.get("model_digest"):
+            st.caption(f"Model: {report['model']} · digest {report['model_digest'][:19]}")
+        if report.get("secrets_masked"):
+            st.caption(f"{report['secrets_masked']} sabit gizli değer rapor ve indirmelerde maskelendi.")
         if report["warning"]:
             st.warning(report["warning"])
         coverage = report.get("coverage")

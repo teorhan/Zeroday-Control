@@ -2,6 +2,8 @@
 
 from taxonomy import TYPES
 
+AUTHORIZATION_GUARDS = {"abort", "check_permission", "has_permission"}
+
 
 def visible_protection(candidate):
     facts = candidate["facts"]
@@ -17,7 +19,12 @@ def visible_protection(candidate):
     if category == "unsafe_deserialization":
         return facts.get("loader", "").split(".")[-1] in {"SafeLoader", "CSafeLoader"}
     if category == "access_control":
-        return bool(facts.get("guard_calls")) or any("login_required" in d or "permission" in d for d in facts.get("decorators", []))
+        return (any(c.split(".")[-1] in AUTHORIZATION_GUARDS for c in facts.get("guard_calls", []))
+                or any("login_required" in d or "permission" in d for d in facts.get("decorators", [])))
+    if category == "ssrf":
+        return facts.get("input_checked") is True
+    if category in {"archive_extraction", "xxe", "weak_hash"}:
+        return facts.get("safe_configuration") is True
     return False
 
 
@@ -46,6 +53,21 @@ def ground_finding(finding, candidates):
         if constant_injection:
             result["verification_status"] = "Reddedildi"
             result["grounding_reason"] = "İlgili sorgu/komut metni statik çözümlemede sabit; bu enjeksiyon iddiası için dış veri dayanağı yok."
+            result["verification_reason"] = result["grounding_reason"]
+        elif finding["verification_status"] in {"Destekleniyor", "Şüpheli"} and visible_protection(candidate):
+            # Ajanlar risk dese de AST, bu kategoriye özgü bir korumayı (bağlı parametre, liste+shell=False,
+            # kök içi kontrol, yetki dekoratörü, güvenli ayar) aynı fonksiyonda görüyor. Çelişki otomatik
+            # destek sayılmaz; koruma eksik olabileceği için de reddedilmez — elle incelemeye bırakılır.
+            result["verification_status"] = "Yetersiz kanıt"
+            result["grounding_reason"] = ("Ajanlar risk bildirdi ancak kaynakta bu kategoriye özgü görünür bir koruma var. "
+                "Koruma tam olmayabilir; çelişki otomatik destek sayılmadı, elle incelenmeli.")
+            result["verification_reason"] = result["grounding_reason"]
+        elif (finding["verification_status"] in {"Destekleniyor", "Şüpheli"} and candidate["category"] == "weak_randomness"
+              and facts.get("security_context") is False):
+            result["verification_status"] = "Yetersiz kanıt"
+            result["grounding_reason"] = ("Rastgele değerin fonksiyonu, çağıranları veya atandığı ad güvenlik amacına "
+                "(token, parola, sıfırlama, OTP, oturum, anahtar) işaret etmiyor. Oyun/simülasyon gibi güvenlik dışı "
+                "kullanım olabilir; otomatik destek sayılmadı.")
             result["verification_reason"] = result["grounding_reason"]
         elif (finding["verification_status"] == "Reddedildi" and (finding.get("analysis_verdict") == "risk" or finding.get("analysis_ever_risky"))
               and finding.get("evidence_valid") and not visible_protection(candidate)):

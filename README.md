@@ -1,14 +1,19 @@
-# Mini ZeroDay Detector — Çalıştırma
+# Mini ZeroDay Detector (Zeroday Guard) — Çalıştırma
 
 Python dosyalarını yerel yapay zekâ ile inceleyen güvenlik analizi uygulaması.
+
+> **Ders teslimi (Ollama + Open WebUI + RAG):** kurulum talimatı [openwebui/INSTALL.md](openwebui/INSTALL.md).
+> Model: `qwen2.5:3b` (genel amaçlı, CPU), gömme: Open WebUI varsayılanı + BM25 hybrid (ek indirme yok), bilgi tabanı: `openwebui/knowledge/` (46 belge) + filtre içi Türkçe uyumlu RAG,
+> AST ön analiz filtresi: `openwebui/functions/zeroday_ast_filter.py`. Bu README aynı motorun
+> Streamlit sürümünü anlatır.
 
 ## Gerekenler
 
 - Python 3.11 veya üzeri
 - Kurulu ve açık Ollama uygulaması
-- Ollama'da önceden kurulmuş `qwen2.5-coder:3b` modeli
+- Ollama'da önceden kurulmuş `qwen2.5:3b` modeli (`ollama pull qwen2.5:3b`)
 
-Mevcut modelin yeniden indirilmesi gerekmez. Uygulama model indirmez.
+Uygulama model indirmez. Farklı bir yerel model için `OLLAMA_MODEL` ortam değişkenini kullan.
 
 ## 1. Projeyi aç
 
@@ -68,5 +73,17 @@ bulgu çıkmaması da kodun tamamen güvenli olduğunu garanti etmez.
 ```
 
 Bu durumda adres [http://127.0.0.1:8502](http://127.0.0.1:8502) olur.
+
+## Geliştirici komutları
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"   # model gerektirmez
+.\.venv\Scripts\python.exe build_openwebui.py                              # filtre + model JSON'u yeniden üret
+.\.venv\Scripts\python.exe rag_eval.py --modes bm25                        # RAG geri getirme ölçümü
+.\.venv\Scripts\python.exe webui_smoke.py                                  # Open WebUI akışını gerçek modelle dene
+```
+
+`taxonomy.py`, `source_context.py`, `risk_candidates.py` veya `openwebui/src/filter_body.py` değişirse
+`build_openwebui.py` çalıştırılmalıdır; testler üretilmiş dosyanın güncel olmadığını yakalar.
 
 Projenin yapısı, test sonuçları ve teknik ayrıntılar: [projebilgisi.md](projebilgisi.md).

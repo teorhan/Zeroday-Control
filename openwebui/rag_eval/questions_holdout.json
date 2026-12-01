@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "note": "Ayarlama sırasında KULLANILMAYAN ikinci soru seti (eş anlamlı sözlüğü ve belgeler bu sorulara bakılarak değiştirilmedi). Bir kısmı İngilizce ve kod parçası içerir.",
+  "questions": [
+    {"q": "Kullanıcıdan gelen id'yi string birleştirme ile WHERE koşuluna ekliyorum, ne önerirsin?", "expected": "cwe/CWE-89-sql-injection.md"},
+    {"q": "How do I safely pass a filename to an external program in Python?", "expected": "cwe/CWE-78-command-injection.md"},
+    {"q": "os.popen ile kullanıcı girdisi çalıştırmak tehlikeli mi?", "expected": "cwe/CWE-78-command-injection.md"},
+    {"q": "exec() fonksiyonuna form verisi veriyorum", "expected": "cwe/CWE-94-code-injection.md"},
+    {"q": "send_file ile kullanıcının istediği dosyayı döndürmek güvenli mi?", "expected": "cwe/CWE-22-path-traversal-zip-slip.md"},
+    {"q": "Is yaml.load without Loader dangerous?", "expected": "cwe/CWE-502-unsafe-deserialization.md"},
+    {"q": "API anahtarımı GitHub'a yanlışlıkla gönderdim, ne yapmalıyım?", "expected": "cwe/CWE-798-hardcoded-secret.md"},
+    {"q": "OTP kodu üretmek için hangi modül kullanılmalı?", "expected": "cwe/CWE-338-weak-randomness.md"},
+    {"q": "Geçici dosya oluştururken yarış koşulu nasıl önlenir?", "expected": "cwe/CWE-377-insecure-temp-file.md"},
+    {"q": "Flask'ta admin sayfasını sadece yöneticiler görsün istiyorum", "expected": "cwe/CWE-862-missing-authorization.md"},
+    {"q": "Self-signed sertifika hatası alıyorum, verify'ı kapatayım mı?", "expected": "cwe/CWE-295-tls-verification.md"},
+    {"q": "Webhook URL'sini kullanıcı giriyor ve sunucum o adrese POST atıyor", "expected": "cwe/CWE-918-ssrf.md"},
+    {"q": "bcrypt yerine sha256 ile parola saklasam olur mu?", "expected": "cwe/CWE-328-weak-hash.md"},
+    {"q": "Jinja2 Template(user_input).render() kullanımı", "expected": "cwe/CWE-1336-ssti.md"},
+    {"q": "Werkzeug debugger PIN nedir, neden tehlikeli?", "expected": "cwe/CWE-489-debug-mode.md"},
+    {"q": "defusedxml ne işe yarar?", "expected": "cwe/CWE-611-xxe.md"},
+    {"q": "JWT'de alg none saldırısı nedir?", "expected": "cwe/CWE-347-jwt-verification.md"},
+    {"q": "requirements.txt içindeki eski paketlerin güvenlik açıklarını nasıl bulurum?", "expected": "owasp-top10/A06-vulnerable-outdated-components.md"},
+    {"q": "LLM çıktısını doğrudan veritabanı sorgusu olarak çalıştırmak", "expected": "owasp-llm-top10/LLM05-improper-output-handling.md"},
+    {"q": "RAG bilgi tabanına zararlı belge eklenirse ne olur?", "expected": "owasp-llm-top10/LLM04-data-model-poisoning.md"}
+  ]
+}

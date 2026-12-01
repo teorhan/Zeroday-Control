@@ -1,0 +1,426 @@
+{
+  "created_at": "2026-12-01T14:51:10.637548+00:00",
+  "embed_model": null,
+  "chunk_size": 1000,
+  "overlap": 100,
+  "documents": 46,
+  "chunks": 117,
+  "summary": {
+    "filter": {
+      "hit@1": 0.7,
+      "hit@3": 0.9,
+      "hit@5": 1.0,
+      "mrr": 0.808,
+      "questions": 20
+    },
+    "bm25": {
+      "hit@1": 0.55,
+      "hit@3": 0.9,
+      "hit@5": 1.0,
+      "mrr": 0.731,
+      "questions": 20
+    }
+  },
+  "rows": [
+    {
+      "q": "Kullanıcıdan gelen id'yi string birleştirme ile WHERE koşuluna ekliyorum, ne önerirsin?",
+      "expected": "cwe/CWE-89-sql-injection.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-89-sql-injection.md",
+          "cwe/CWE-89-sql-injection.md",
+          "owasp-top10/A03-injection.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-89-sql-injection.md",
+          "owasp-top10/A03-injection.md",
+          "proje/sss-yanlis-alarmlar.md"
+        ]
+      }
+    },
+    {
+      "q": "How do I safely pass a filename to an external program in Python?",
+      "expected": "cwe/CWE-78-command-injection.md",
+      "filter": {
+        "rank": 4,
+        "top3": [
+          "cheatsheets/secure-subprocess-and-os.md",
+          "cwe/CWE-611-xxe.md",
+          "cheatsheets/secure-subprocess-and-os.md"
+        ]
+      },
+      "bm25": {
+        "rank": 4,
+        "top3": [
+          "cheatsheets/secure-subprocess-and-os.md",
+          "cwe/CWE-611-xxe.md",
+          "cheatsheets/secure-subprocess-and-os.md"
+        ]
+      }
+    },
+    {
+      "q": "os.popen ile kullanıcı girdisi çalıştırmak tehlikeli mi?",
+      "expected": "cwe/CWE-78-command-injection.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-78-command-injection.md",
+          "owasp-llm-top10/LLM05-improper-output-handling.md",
+          "cwe/CWE-78-command-injection.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-78-command-injection.md",
+          "proje/sss-yanlis-alarmlar.md",
+          "owasp-llm-top10/LLM05-improper-output-handling.md"
+        ]
+      }
+    },
+    {
+      "q": "exec() fonksiyonuna form verisi veriyorum",
+      "expected": "cwe/CWE-94-code-injection.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-94-code-injection.md",
+          "cwe/CWE-295-tls-verification.md",
+          "proje/analiz-yontemi.md"
+        ]
+      },
+      "bm25": {
+        "rank": 2,
+        "top3": [
+          "proje/sss-yanlis-alarmlar.md",
+          "cwe/CWE-94-code-injection.md",
+          "owasp-top10/A03-injection.md"
+        ]
+      }
+    },
+    {
+      "q": "send_file ile kullanıcının istediği dosyayı döndürmek güvenli mi?",
+      "expected": "cwe/CWE-22-path-traversal-zip-slip.md",
+      "filter": {
+        "rank": 3,
+        "top3": [
+          "cwe/CWE-377-insecure-temp-file.md",
+          "cheatsheets/file-upload-and-paths.md",
+          "cwe/CWE-22-path-traversal-zip-slip.md"
+        ]
+      },
+      "bm25": {
+        "rank": 3,
+        "top3": [
+          "cwe/CWE-377-insecure-temp-file.md",
+          "cheatsheets/file-upload-and-paths.md",
+          "cwe/CWE-22-path-traversal-zip-slip.md"
+        ]
+      }
+    },
+    {
+      "q": "Is yaml.load without Loader dangerous?",
+      "expected": "cwe/CWE-502-unsafe-deserialization.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-502-unsafe-deserialization.md",
+          "cwe/CWE-502-unsafe-deserialization.md",
+          "owasp-top10/A06-vulnerable-outdated-components.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-502-unsafe-deserialization.md",
+          "cwe/CWE-502-unsafe-deserialization.md",
+          "cwe/CWE-502-unsafe-deserialization.md"
+        ]
+      }
+    },
+    {
+      "q": "API anahtarımı GitHub'a yanlışlıkla gönderdim, ne yapmalıyım?",
+      "expected": "cwe/CWE-798-hardcoded-secret.md",
+      "filter": {
+        "rank": 4,
+        "top3": [
+          "owasp-llm-top10/LLM02-sensitive-information-disclosure.md",
+          "owasp-top10/A06-vulnerable-outdated-components.md",
+          "cwe/CWE-377-insecure-temp-file.md"
+        ]
+      },
+      "bm25": {
+        "rank": 5,
+        "top3": [
+          "owasp-llm-top10/LLM02-sensitive-information-disclosure.md",
+          "owasp-top10/A06-vulnerable-outdated-components.md",
+          "proje/sss-yanlis-alarmlar.md"
+        ]
+      }
+    },
+    {
+      "q": "OTP kodu üretmek için hangi modül kullanılmalı?",
+      "expected": "cwe/CWE-338-weak-randomness.md",
+      "filter": {
+        "rank": 3,
+        "top3": [
+          "owasp-llm-top10/LLM09-misinformation.md",
+          "cwe/CWE-94-code-injection.md",
+          "cwe/CWE-338-weak-randomness.md"
+        ]
+      },
+      "bm25": {
+        "rank": 2,
+        "top3": [
+          "proje/sss-yanlis-alarmlar.md",
+          "cwe/CWE-338-weak-randomness.md",
+          "owasp-top10/A02-cryptographic-failures.md"
+        ]
+      }
+    },
+    {
+      "q": "Geçici dosya oluştururken yarış koşulu nasıl önlenir?",
+      "expected": "cwe/CWE-377-insecure-temp-file.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-377-insecure-temp-file.md",
+          "cwe/CWE-377-insecure-temp-file.md",
+          "owasp-top10/A04-insecure-design.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-377-insecure-temp-file.md",
+          "cwe/CWE-377-insecure-temp-file.md",
+          "owasp-top10/A04-insecure-design.md"
+        ]
+      }
+    },
+    {
+      "q": "Flask'ta admin sayfasını sadece yöneticiler görsün istiyorum",
+      "expected": "cwe/CWE-862-missing-authorization.md",
+      "filter": {
+        "rank": 2,
+        "top3": [
+          "owasp-llm-top10/LLM07-system-prompt-leakage.md",
+          "cwe/CWE-862-missing-authorization.md",
+          "cwe/CWE-862-missing-authorization.md"
+        ]
+      },
+      "bm25": {
+        "rank": 3,
+        "top3": [
+          "cheatsheets/web-framework-hardening.md",
+          "owasp-llm-top10/LLM07-system-prompt-leakage.md",
+          "cwe/CWE-862-missing-authorization.md"
+        ]
+      }
+    },
+    {
+      "q": "Self-signed sertifika hatası alıyorum, verify'ı kapatayım mı?",
+      "expected": "cwe/CWE-295-tls-verification.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-295-tls-verification.md",
+          "cwe/CWE-295-tls-verification.md",
+          "owasp-top10/A02-cryptographic-failures.md"
+        ]
+      },
+      "bm25": {
+        "rank": 2,
+        "top3": [
+          "proje/sss-yanlis-alarmlar.md",
+          "cwe/CWE-295-tls-verification.md",
+          "owasp-top10/A02-cryptographic-failures.md"
+        ]
+      }
+    },
+    {
+      "q": "Webhook URL'sini kullanıcı giriyor ve sunucum o adrese POST atıyor",
+      "expected": "cwe/CWE-918-ssrf.md",
+      "filter": {
+        "rank": 2,
+        "top3": [
+          "owasp-top10/A10-ssrf.md",
+          "cwe/CWE-918-ssrf.md",
+          "cwe/CWE-918-ssrf.md"
+        ]
+      },
+      "bm25": {
+        "rank": 2,
+        "top3": [
+          "owasp-top10/A10-ssrf.md",
+          "cwe/CWE-918-ssrf.md",
+          "owasp-top10/A10-ssrf.md"
+        ]
+      }
+    },
+    {
+      "q": "bcrypt yerine sha256 ile parola saklasam olur mu?",
+      "expected": "cwe/CWE-328-weak-hash.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-328-weak-hash.md",
+          "cheatsheets/secrets-and-password-storage.md",
+          "cheatsheets/secrets-and-password-storage.md"
+        ]
+      },
+      "bm25": {
+        "rank": 2,
+        "top3": [
+          "cheatsheets/secrets-and-password-storage.md",
+          "cwe/CWE-328-weak-hash.md",
+          "owasp-top10/A07-identification-authentication-failures.md"
+        ]
+      }
+    },
+    {
+      "q": "Jinja2 Template(user_input).render() kullanımı",
+      "expected": "cwe/CWE-1336-ssti.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-1336-ssti.md",
+          "cwe/CWE-1336-ssti.md",
+          "owasp-top10/A03-injection.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-1336-ssti.md",
+          "owasp-top10/A03-injection.md",
+          "cwe/CWE-862-missing-authorization.md"
+        ]
+      }
+    },
+    {
+      "q": "Werkzeug debugger PIN nedir, neden tehlikeli?",
+      "expected": "cwe/CWE-489-debug-mode.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-489-debug-mode.md",
+          "cwe/CWE-489-debug-mode.md",
+          "proje/analiz-yontemi.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-489-debug-mode.md",
+          "proje/kapsam-ve-sinirlar.md",
+          "proje/kapsam-ve-sinirlar.md"
+        ]
+      }
+    },
+    {
+      "q": "defusedxml ne işe yarar?",
+      "expected": "cwe/CWE-611-xxe.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-611-xxe.md",
+          "cheatsheets/deserialization-and-xml.md",
+          "cwe/CWE-611-xxe.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-611-xxe.md",
+          "cheatsheets/deserialization-and-xml.md",
+          "cwe/CWE-611-xxe.md"
+        ]
+      }
+    },
+    {
+      "q": "JWT'de alg none saldırısı nedir?",
+      "expected": "cwe/CWE-347-jwt-verification.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-347-jwt-verification.md",
+          "cwe/CWE-347-jwt-verification.md",
+          "owasp-top10/A07-identification-authentication-failures.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "cwe/CWE-347-jwt-verification.md",
+          "cwe/CWE-347-jwt-verification.md",
+          "proje/kapsam-ve-sinirlar.md"
+        ]
+      }
+    },
+    {
+      "q": "requirements.txt içindeki eski paketlerin güvenlik açıklarını nasıl bulurum?",
+      "expected": "owasp-top10/A06-vulnerable-outdated-components.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "owasp-top10/A06-vulnerable-outdated-components.md",
+          "owasp-top10/A06-vulnerable-outdated-components.md",
+          "proje/kapsam-ve-sinirlar.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "owasp-top10/A06-vulnerable-outdated-components.md",
+          "cwe/CWE-347-jwt-verification.md",
+          "owasp-top10/A06-vulnerable-outdated-components.md"
+        ]
+      }
+    },
+    {
+      "q": "LLM çıktısını doğrudan veritabanı sorgusu olarak çalıştırmak",
+      "expected": "owasp-llm-top10/LLM05-improper-output-handling.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "owasp-llm-top10/LLM05-improper-output-handling.md",
+          "owasp-llm-top10/LLM05-improper-output-handling.md",
+          "cheatsheets/input-validation.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "owasp-llm-top10/LLM05-improper-output-handling.md",
+          "owasp-llm-top10/LLM05-improper-output-handling.md",
+          "cheatsheets/input-validation.md"
+        ]
+      }
+    },
+    {
+      "q": "RAG bilgi tabanına zararlı belge eklenirse ne olur?",
+      "expected": "owasp-llm-top10/LLM04-data-model-poisoning.md",
+      "filter": {
+        "rank": 1,
+        "top3": [
+          "owasp-llm-top10/LLM04-data-model-poisoning.md",
+          "owasp-llm-top10/LLM08-vector-embedding-weaknesses.md",
+          "owasp-llm-top10/LLM04-data-model-poisoning.md"
+        ]
+      },
+      "bm25": {
+        "rank": 1,
+        "top3": [
+          "owasp-llm-top10/LLM04-data-model-poisoning.md",
+          "owasp-llm-top10/LLM08-vector-embedding-weaknesses.md",
+          "owasp-llm-top10/LLM04-data-model-poisoning.md"
+        ]
+      }
+    }
+  ]
+}
