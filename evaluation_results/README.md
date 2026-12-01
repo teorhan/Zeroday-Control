@@ -1,5 +1,44 @@
 # Gerçek ölçümler
 
+## v7.1 — rag.zip: Ollama gömmesi (`nomic-embed-text`) ve bağımsız RAG uygulaması (2 Aralık 2026)
+
+Hocanın teslim şartı gereği RAG artık Ollama'da gömülüyor: `nomic-embed-text` (274 MB, 768 boyut, digest
+`0a109f422b47`). Ölçümler `zeroday_rag.py eval` ile Windows'ta ve Docker'da `ubuntu:24.04` / Python 3.12
+üzerinde alındı; iki ortamda sayılar birebir aynı çıktı ([rag-cli-nomic-eval.json](rag-cli-nomic-eval.json)).
+
+| Geri getirici (46 belge, 161 bölüm-parça) | Geliştirme (44) hit@1 / hit@3 / MRR | Holdout (20) hit@1 / hit@3 / hit@5 / MRR |
+| --- | ---: | ---: |
+| Yalnız dense (nomic, eş anlamlı genişletmeli sorgu) | 0.705 / 0.864 / 0.78 | 0.50 / 0.75 / 0.80 / 0.634 |
+| Yalnız Türkçe BM25 (parça düzeyi) | 0.886 / 1.0 / 0.939 | 0.70 / 0.90 / 1.0 / 0.808 |
+| **Hybrid, ağırlıklı RRF (dense 1, BM25 3)** — `ask` varsayılanı | 0.795 / 0.955 / 0.878 | **0.75 / 0.95 / 1.0 / 0.846** |
+| Filtre içi RAG (bölüm düzeyi BM25, Open WebUI filtresi) | 0.909 / 1.0 / 0.951 | 0.70 / 0.90 / 1.0 / 0.808 |
+| Open WebUI 0.13.5'in kendi araması, Ollama `nomic-embed-text` + hybrid ([owui-e2e-v7-nomic.md](owui-e2e-v7-nomic.md)) | 0.432 / 0.773 / 0.591 | — |
+
+Open WebUI satırı, nomic ile MiniLM'e göre (hit@3 0.71) daha iyi; ancak Open WebUI sorguya `search_query:` öneki
+ve eş anlamlı genişletme eklemediği için CLI'nin gerisinde kalıyor. Bu yüzden filtre içi Türkçe BM25 Open WebUI'de
+de etkin kalır. Üç doğrulama sohbeti (SQLi satır 4/CWE-89/Risk, komut enjeksiyonu/Risk, zar sorusu "Hayır")
+10–15 sn'de doğru yanıtlandı.
+
+Nasıl bu noktaya gelindi (her adım geliştirme setinde karar verildi, holdout yalnız raporlandı):
+
+1. 1000 karakterlik düz parçalar + nomic: dense holdout hit@3 **0.65**; eşit ağırlıklı RRF hybrid BM25'ten kötü
+   (0.80 vs 1.0).
+2. Sorgunun eş anlamlı sözlükle (çoğu İngilizce karşılık) genişletilmesi: dense holdout hit@3 0.65 → **0.80**.
+3. BM25 ağırlığı 1 / 1.5 / 2 / 3 / 4 denendi; 4 geliştirme setine aşırı uyduğu için 3 seçildi.
+4. `##` bölümlerine göre parçalama (Open WebUI'nin Markdown başlık bölücüsü gibi) + aranan metne belge
+   başlığı ve anahtar kelimeler: hybrid holdout hit@1 0.60 → **0.75**, hit@3 0.90 → **0.95**. Bu adımdan sonra
+   hybrid, holdout'ta tek başına BM25'i geçti.
+
+Yanıt kalitesi (`ask`/`review`, `qwen2.5:3b`, temperature 0, seed 42; çıktılar TUTORIAL.md 5. bölümde):
+
+- Soru-cevapta 3B model önce kod inceleme kuralını ("Özet:", "Karar:") soru-cevaba taşıdı ve pickle sorusunda
+  yanlış öneri (`jsonpickle`) verdi. Kod incelemesine özel kurallar sistem talimatından olgu bloğuna taşındı,
+  bağlam sorudan önce verildi (soru en sonda) ve parçalar bölüm düzeyine indirildi; zar ve pickle yanıtları
+  doğrulandı. Kalan hatalar: `secrets.randint` uydurması, komut düzeltmesinde gereksiz `shlex.quote`.
+- Kod incelemesi: SQLi ve komut enjeksiyonu doğru satır/CWE/Risk ile; güvenli parametreli sorgu `grounding.visible_protection`
+  ipucuyla "Güvenli" (önce "Belirsiz" idi). LLM01 uyarısı artık modelden bağımsız durum satırında gösteriliyor.
+- Model "Değerlendirme" alanını hangi sırada verilirse verilsin boş bıraktı; alan kaldırıldı, gerekçe AST'den gelir.
+
 ## v7 — `qwen2.5:3b` (genel amaçlı model) + OWASP sertleştirme (1 Aralık 2026)
 
 Ders şartı gereği kod-özel `qwen2.5-coder:3b` yerine genel amaçlı `qwen2.5:3b` (digest `357c53fb659c`)

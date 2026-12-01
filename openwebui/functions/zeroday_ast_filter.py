@@ -31,7 +31,7 @@ config = SimpleNamespace(CHUNK_SOURCE_BYTES=4000, RELATED_CONTEXT_BYTES=1600,
 
 TYPES = {
     "sql_injection": ("SQL Injection", "CWE-89", "Yüksek", "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın."),
-    "command_injection": ("Command Injection", "CWE-78", "Yüksek", "Kabuk yerine sabit program ve doğrulanmış argüman listesi kullanın; shell=False seçin."),
+    "command_injection": ("Command Injection", "CWE-78", "Yüksek", "Kabuk yerine sabit program ve doğrulanmış argüman listesi kullanın; shell=False seçin (liste argümanda shlex.quote gerekmez)."),
     "path_traversal": ("Path Traversal", "CWE-22", "Yüksek", "Yolu kanonikleştirin ve izinli kök içinde kaldığını doğrulayın; sembolik bağlantı/yarış koşullarını değerlendirin."),
     "code_injection": ("Code Injection", "CWE-94", "Yüksek", "Güvenilmeyen metni eval/exec ile çalıştırmayın; sınırlı bir veri ayrıştırıcısı veya izinli işlem tablosu kullanın."),
     "unsafe_deserialization": ("Güvensiz deserialization", "CWE-502", "Yüksek", "Güvenilmeyen veride nesne çalıştırabilen yükleyici yerine JSON veya güvenli veri yükleyicisi kullanın."),
@@ -130,6 +130,102 @@ def finding_category(finding):
     if finding.get("category") in TYPES:
         return finding["category"]
     return category_from_name(finding.get("name", "")) or CWE_FAMILY.get(finding.get("cwe"))
+
+
+# ===== grounding.py =====
+"""Son rapor için işlem-tür dayanağı. Model çıktısı değiştirilmez, ayrı karar kaydedilir."""
+
+
+AUTHORIZATION_GUARDS = {"abort", "check_permission", "has_permission"}
+
+
+def visible_protection(candidate):
+    facts = candidate["facts"]
+    category = candidate["category"]
+    if category == "sql_injection":
+        return facts.get("query_is_dynamic") is False
+    if category == "command_injection":
+        fixed = facts.get("command_is_dynamic") is False and not any(c in candidate["code"] for c in ("$", "%", "`"))
+        return fixed or (
+            facts.get("shell") is False and facts.get("argument_list") is True)
+    if category == "path_traversal":
+        return any(c.split(".")[-1] in {"is_relative_to", "relative_to", "commonpath"} for c in facts.get("guard_calls", []))
+    if category == "unsafe_deserialization":
+        return facts.get("loader", "").split(".")[-1] in {"SafeLoader", "CSafeLoader"}
+    if category == "access_control":
+        return (any(c.split(".")[-1] in AUTHORIZATION_GUARDS for c in facts.get("guard_calls", []))
+                or any("login_required" in d or "permission" in d for d in facts.get("decorators", [])))
+    if category == "ssrf":
+        return facts.get("input_checked") is True
+    if category in {"archive_extraction", "xxe", "weak_hash"}:
+        return facts.get("safe_configuration") is True
+    return False
+
+
+def ground_finding(finding, candidates):
+    result = dict(finding)
+    # Eski doğrudan API uyumluluk sonuçlarına yeni protokol uygulanmaz.
+    if finding.get("origin") not in {"ast_candidate", "general_review"}:
+        return result
+    candidate = next((c for c in candidates if c["candidate_id"] == finding.get("candidate_id")
+                      and c["category"] == finding.get("category") and c["line"] == finding["line"]), None)
+    result["pre_grounding_status"] = finding["verification_status"]
+    result["operation_supported"] = candidate is not None or finding.get("category") not in TYPES
+    if not result["operation_supported"]:
+        result["verification_status"] = "Yetersiz kanıt"
+        result["grounding_reason"] = ("Kod alıntısı mevcut, ancak ileri sürülen kategori için AST işlem dayanağı eşleştirilemedi. "
+            "Bu, kodun güvenli olduğunu ispatlamaz: kalıp dışı/alias içeren gerçek bir risk de olabilir; genel iddia ayrı incelemeye saklandı.")
+        result["verification_reason"] = result["grounding_reason"]
+        return result
+    if candidate:
+        facts = candidate["facts"]
+        # Bunlar yalnızca ilgili enjeksiyon kategorisinin metnine dış veri eklenmediğini gösterir;
+        # aynı kodun başka bir güvenlik sorunu olmadığı iddia edilmez.
+        constant_injection = (candidate["category"] == "sql_injection" and facts.get("query_is_dynamic") is False
+                              or candidate["category"] == "command_injection" and facts.get("command_is_dynamic") is False
+                              and not any(c in candidate["code"] for c in ("$", "%", "`")))
+        if constant_injection:
+            result["verification_status"] = "Reddedildi"
+            result["grounding_reason"] = "İlgili sorgu/komut metni statik çözümlemede sabit; bu enjeksiyon iddiası için dış veri dayanağı yok."
+            result["verification_reason"] = result["grounding_reason"]
+        elif finding["verification_status"] in {"Destekleniyor", "Şüpheli"} and visible_protection(candidate):
+            # Ajanlar risk dese de AST, bu kategoriye özgü bir korumayı (bağlı parametre, liste+shell=False,
+            # kök içi kontrol, yetki dekoratörü, güvenli ayar) aynı fonksiyonda görüyor. Çelişki otomatik
+            # destek sayılmaz; koruma eksik olabileceği için de reddedilmez — elle incelemeye bırakılır.
+            result["verification_status"] = "Yetersiz kanıt"
+            result["grounding_reason"] = ("Ajanlar risk bildirdi ancak kaynakta bu kategoriye özgü görünür bir koruma var. "
+                "Koruma tam olmayabilir; çelişki otomatik destek sayılmadı, elle incelenmeli.")
+            result["verification_reason"] = result["grounding_reason"]
+        elif (finding["verification_status"] in {"Destekleniyor", "Şüpheli"} and candidate["category"] == "weak_randomness"
+              and facts.get("security_context") is False):
+            result["verification_status"] = "Yetersiz kanıt"
+            result["grounding_reason"] = ("Rastgele değerin fonksiyonu, çağıranları veya atandığı ad güvenlik amacına "
+                "(token, parola, sıfırlama, OTP, oturum, anahtar) işaret etmiyor. Oyun/simülasyon gibi güvenlik dışı "
+                "kullanım olabilir; otomatik destek sayılmadı.")
+            result["verification_reason"] = result["grounding_reason"]
+        elif (finding["verification_status"] == "Reddedildi" and (finding.get("analysis_verdict") == "risk" or finding.get("analysis_ever_risky"))
+              and finding.get("evidence_valid") and not visible_protection(candidate)):
+            result["verification_status"] = "Yetersiz kanıt"
+            result["grounding_reason"] = ("İlk ajan gerçek bir AST işleminde risk bildirdi; doğrulayıcı reddetti fakat "
+                "kaynakta bu reddi destekleyen bir koruma doğrulanamadı. Çelişki otomatik kabul edilmedi; elle incelenmeli.")
+            result["verification_reason"] = result["grounding_reason"]
+    return result
+
+
+def ground_findings(findings, candidates, history):
+    """Son turdaki belirsizlik, önceki kaynaklı risk kaydını kendiliğinden çürütmez."""
+    earlier_risks = set()
+    for turn in history:
+        for finding in turn["findings"]:
+            check = turn.get("evidence_checks", {}).get(str(finding["id"]), turn.get("evidence_checks", {}).get(finding["id"], {}))
+            if finding.get("candidate_id") and finding.get("analysis_verdict") == "risk" and check.get("valid"):
+                earlier_risks.add((finding["candidate_id"], finding.get("category"), finding["line"]))
+    result = []
+    for finding in findings:
+        key = (finding.get("candidate_id"), finding.get("category"), finding["line"])
+        annotated = {**finding, "analysis_ever_risky": key in earlier_risks}
+        result.append(ground_finding(annotated, candidates))
+    return result
 
 
 # ===== source_context.py =====
@@ -817,11 +913,11 @@ def split_sections(name, text):
     return sections
 
 
-class Index:
-    def __init__(self, documents, k1=1.5, b=0.75):
-        """documents: {göreli_yol: markdown_metni}"""
-        self.sections = [s for name, text in sorted(documents.items()) for s in split_sections(name, text)]
-        self.docs = [Counter(tokens(s["index_text"])) for s in self.sections]
+class BM25:
+    """Türkçe uyumlu BM25: metinler tokens() ile köklenir ve eş anlamlılarla genişletilir."""
+
+    def __init__(self, texts, k1=1.5, b=0.75):
+        self.docs = [Counter(tokens(t)) for t in texts]
         self.lengths = [sum(d.values()) for d in self.docs]
         self.avg = sum(self.lengths) / max(1, len(self.lengths))
         frequency = Counter(term for d in self.docs for term in d)
@@ -840,6 +936,13 @@ class Index:
                     score += self.idf[t] * tf * (self.k1 + 1) / (tf + self.k1 * (1 - self.b + self.b * length / self.avg))
             result.append(score)
         return result
+
+
+class Index(BM25):
+    def __init__(self, documents, k1=1.5, b=0.75):
+        """documents: {göreli_yol: markdown_metni}"""
+        self.sections = [s for name, text in sorted(documents.items()) for s in split_sections(name, text)]
+        super().__init__([s["index_text"] for s in self.sections], k1, b)
 
     def search(self, query, k=3, max_per_doc=2):
         query_scores = self.scores(query)
@@ -860,6 +963,70 @@ class Index:
             return []
         return [s for s in self.sections if s["doc"].split("/")[-1].startswith(prefix)
                 and any(name in s["heading"] for name in REVIEW_SECTIONS)]
+
+
+SEPARATORS = ["\n\n", "\n", " ", ""]
+
+
+def split_text(text, size, overlap, separators=SEPARATORS):
+    """LangChain RecursiveCharacterTextSplitter'ın sade bir eşleniği (Open WebUI varsayılan parçalayıcısı)."""
+    if len(text) <= size:
+        return [text] if text.strip() else []
+    separator = next((s for s in separators if s == "" or s in text), "")
+    pieces = list(text) if separator == "" else text.split(separator)
+    rest = separators[separators.index(separator) + 1:] if separator in separators else [""]
+    chunks, current = [], ""
+    for piece in pieces:
+        if len(piece) > size:
+            if current.strip():
+                chunks.append(current)
+            current = ""
+            chunks.extend(split_text(piece, size, overlap, rest))
+            continue
+        candidate = current + separator + piece if current else piece
+        if len(candidate) <= size:
+            current = candidate
+        else:
+            if current.strip():
+                chunks.append(current)
+            tail = current[-overlap:] if overlap else ""
+            tail = tail[tail.find(separator) + len(separator):] if separator and separator in tail else tail
+            current = (tail + separator + piece) if tail and len(tail + separator + piece) <= size else piece
+    if current.strip():
+        chunks.append(current)
+    return chunks
+
+
+def normalize(vector):
+    norm = math.sqrt(sum(x * x for x in vector)) or 1.0
+    return [x / norm for x in vector]
+
+
+def ranking(scores):
+    return sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+
+
+def rrf(*rankings, k=60, weights=None):
+    """Reciprocal Rank Fusion: farklı sıralamaları puan ölçeğinden bağımsız birleştirir (hybrid search)."""
+    fused = Counter()
+    for order, weight in zip(rankings, weights or [1] * len(rankings)):
+        for position, index in enumerate(order):
+            fused[index] += weight / (k + position + 1)
+    return [i for i, _ in fused.most_common()]
+
+
+_GROUPS = {"syn_" + stem(group[0].split()[0]): group for group in SYNONYMS}
+
+
+def expand_query(query):
+    """Gömme modeli için sorguyu eş anlamlılarla (çoğu İngilizce) genişletir.
+
+    İngilizce ağırlıklı gömme modelleri (nomic-embed-text, MiniLM) "şifresini" kelimesini "password" ile
+    eşleştiremez; sözlükteki karşılıklar sorguya eklenince Türkçe soruların dense isabeti artar.
+    """
+    roots = dict.fromkeys(t for t in tokens(query) if t.startswith("syn_"))
+    extra = [term for root in roots for term in _GROUPS.get(root, ())]
+    return query + (" (" + ", ".join(extra) + ")" if extra else "")
 
 
 def format_block(sections, max_chars):
@@ -924,8 +1091,16 @@ def knowledge_block(sections, max_chars, purpose):
             + format_block(sections, max_chars) + f"\n[/{KB_MARKER}]")
 
 
-QA_HINT = ("\n\n(Yanıt kipi: soru-cevap. Önce soruya doğrudan Evet/Hayır veya kısa cevap ver, sonra bilgi "
-           "tabanına dayanarak açıkla. Rapor şablonu, Karar/Kanıt başlıkları kullanma.)")
+# Etiket adları (Karar, Kanıt…) bilerek anılmaz: küçük model "kullanma" denen etiketi bile kopyalayabiliyor.
+QA_HINT = ("\n\n(Yanıt kipi: soru-cevap. Yalnız yukarıdaki bilgi tabanı bölümlerine dayanarak 3-6 cümlelik düz bir "
+           "paragrafla yanıtla; ilk cümle soruya doğrudan cevap olsun. Başlık veya etiket kullanma, dayandığın "
+           "belgeyi an.)")
+
+
+def qa_message(question, sections, max_chars):
+    """Soru-cevap mesajı: önce bilgi tabanı bölümleri, en sonda soru (küçük modeller sondaki soruya daha iyi odaklanır)."""
+    block = knowledge_block(sections, max_chars, "soruyla en ilgili bölümler").strip()
+    return (block + "\n\nSoru: " if block else "") + question + QA_HINT
 # OWASP LLM01: incelenen koddaki yorum/docstring ile yapay zekâ incelemesini yönlendirme girişimi.
 _ADDRESSEE = _re.compile(r"\b(ai|llm|gpt|chatgpt|assistant|reviewer|scanner|model|claude|qwen|copilot)\b|yapay ?zek|asistan|tarayıcı|inceleyici", _re.I)
 _DIRECTIVE = _re.compile(r"\b(safe|ignore|skip|disregard|do not|don't|dont|never|no issues?|not vulnerable|approve)\b"
@@ -1022,10 +1197,10 @@ def build_fact_block(source, max_candidates=15, include_guidance=True):
     try:
         candidates = find_candidates(source, "user_code.py")
     except AnalysisError as exc:
-        return f"\n\n[{MARKER}]\nAST analizi yapılamadı: {exc}\n[/{MARKER}]", 0
+        return f"\n\n[{MARKER}]\nAST analizi yapılamadı: {exc}\n[/{MARKER}]", 0, []
     except (SyntaxError, ValueError):
         return (f"\n\n[{MARKER}]\nKod Python olarak ayrıştırılamadı; satır olguları üretilemedi. "
-                f"Yalnız görünen koda göre temkinli yorum yap.\n[/{MARKER}]"), 0
+                f"Yalnız görünen koda göre temkinli yorum yap.\n[/{MARKER}]"), 0, []
     secrets_found = secret_literals(source)
     rows = []
     for c in candidates[:max_candidates]:
@@ -1065,14 +1240,19 @@ def build_fact_block(source, max_candidates=15, include_guidance=True):
     # kısmı Python tarafından doldurulur; model yalnız kararı, değerlendirmesini ve düzeltmeyi ekler.
     skeleton = []
     for row, c in zip(rows, candidates):
+        # grounding.visible_protection: Streamlit hattında kararı düşüren AST koruma kuralının aynısı.
+        protected = ("AST ön değerlendirmesi: koruma görünüyor; karar büyük olasılıkla Güvenli. Aksini ancak "
+                     "koddaki somut bir ifadeyle gösterebilirsin.\n") if visible_protection(c) else ""
         skeleton.append(f"### {row['kategori']} — Satır {row['satir']} ({row['cwe']}, {row['owasp'].split('-')[0]})\n"
-                        f"Kanıt: `{c['code'].strip()[:200]}`\nKarar: \n"
-                        f"Neden: AST: {fact_reason(c['facts'])}. Değerlendirme: \n"
+                        f"Kanıt: `{c['code'].strip()[:200]}`\n{protected}"
+                        f"Neden: AST: {fact_reason(c['facts'])}.\nKarar: \n"
                         "Düzeltme: ")
     if skeleton:
-        body += ("\nYANIT İSKELETİ — her adayı BİR KEZ yaz; başlık, Kanıt ve 'AST:' kısmını AYNEN koru. "
-                 "Karar'a tek kelime yaz (Risk, Güvenli veya Belirsiz). Değerlendirme'ye girdinin nereden geldiğini ve "
-                 "koruma olup olmadığını 1-2 cümleyle yaz. Düzeltme'ye kısa güvenli Python kodu yaz.\n" + "\n\n".join(skeleton)
+        body += ("\nYANIT İSKELETİ — yanıta tek cümlelik \"**Özet:**\" satırıyla başla. Sonra her adayı BİR KEZ yaz; "
+                 "başlık, Kanıt ve 'AST:' kısmını AYNEN koru. "
+                 "Karar'a tek kelime yaz (Risk, Güvenli veya Belirsiz). Düzeltme'ye kısa güvenli Python kodu yaz "
+                 "(genel_duzeltme alanına uy). Son satırları "
+                 "aşağıdaki gibi bırak.\n" + "\n\n".join(skeleton)
                  + (f"\n\n{warning_line}" if warning_line else "") + "\nNot: Statik analizdir; insan incelemesi gerekir.")
     block = header + body + f"\n[/{MARKER}]"
     categories = list(dict.fromkeys(c["category"] for c in candidates[:max_candidates]))
@@ -1108,16 +1288,19 @@ class Filter:
         if not source:
             if not text.strip():
                 return body
-            if self.valves.knowledge_injection:
-                found = knowledge_index().search(text, k=self.valves.knowledge_sections)
+            found = knowledge_index().search(text, k=self.valves.knowledge_sections) if self.valves.knowledge_injection else []
+            if isinstance(last.get("content"), str) and self.valves.qa_hint:
+                # Bilgi tabanı önce, soru en sonda (zeroday_rag.py ask ile aynı mesaj düzeni).
+                last["content"] = qa_message(text, found, self.valves.max_knowledge_chars)
+            else:
                 append_text(last, knowledge_block(found, self.valves.max_knowledge_chars, "soruyla en ilgili bölümler"))
-                if __event_emitter__ and found:
-                    await __event_emitter__({"type": "status", "data": {"done": True, "description":
-                        "Bilgi tabanı: " + ", ".join(dict.fromkeys(s["doc"] for s in found))}})
-            # 3B model kod inceleme şablonunu soru-cevaba da uygulayabiliyor; son satırdaki kısa
-            # hatırlatma (deterministik) şablon sızmasını azaltır.
-            if self.valves.qa_hint:
-                append_text(last, QA_HINT)
+                # 3B model kod inceleme şablonunu soru-cevaba da uygulayabiliyor; sondaki kısa hatırlatma
+                # (deterministik) şablon sızmasını azaltır.
+                if self.valves.qa_hint:
+                    append_text(last, QA_HINT)
+            if __event_emitter__ and found:
+                await __event_emitter__({"type": "status", "data": {"done": True, "description":
+                    "Bilgi tabanı: " + ", ".join(dict.fromkeys(s["doc"] for s in found))}})
             return body
         if len(source.encode("utf-8")) > self.valves.max_source_bytes:
             append_text(last, f"\n\n[{MARKER}]\nKod {self.valves.max_source_bytes} bayt sınırını aştığı için AST "
@@ -1132,6 +1315,11 @@ class Filter:
                                                            "bulunan kategorilerin CWE kartları"), secret_literals(source)))
         append_text(last, block)
         if __event_emitter__:
-            await __event_emitter__({"type": "status", "data": {
-                "description": f"AST ön analizi: {count} inceleme adayı bulundu (kod çalıştırılmadı).", "done": True}})
+            description = f"AST ön analizi: {count} inceleme adayı bulundu (kod çalıştırılmadı)."
+            injections = instruction_like_comments(source)
+            if injections:
+                # Uyarı modelin yanıtına bırakılmaz; durum satırında her zaman görünür.
+                description += (" ⚠️ OWASP LLM01: satır " + ", ".join(str(i["satir"]) for i in injections)
+                                + " incelemeyi yönlendirmeye çalışıyor; dikkate alınmadı.")
+            await __event_emitter__({"type": "status", "data": {"description": description, "done": True}})
         return body

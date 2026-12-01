@@ -1,7 +1,7 @@
 """Open WebUI akışını yerelde taklit eden uçtan uca deneme (Docker gerekmez).
 
 Kullanıcı mesajı → Zeroday AST filtresi → BM25 ile ilk 5 bilgi tabanı parçası → sistem talimatı →
-yerel Ollama (qwen2.5:3b). INSTALL.md'deki doğrulama sorularının gerçek model yanıtlarını üretir.
+yerel Ollama (qwen2.5:3b). TUTORIAL.md'deki doğrulama sorularının gerçek model yanıtlarını üretir.
 Bu bir benchmark değildir; Open WebUI'nin kendi RAG şablonu ve vektör araması birebir aynı değildir.
 
 Kullanım: python webui_smoke.py [--output evaluation_results/webui-smoke.md]
