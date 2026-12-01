@@ -8,10 +8,11 @@ import tokenize
 import config
 from analyzer import analyze
 from evidence import check_evidence, deduplicate
-from ollama_client import AnalysisError, check_model
+from ollama_client import AnalysisError, check_model, scan_budget
 from source_context import make_chunks
-from risk_candidates import find_candidates
+from risk_candidates import find_candidates, mask_secrets, secret_literals
 from grounding import ground_findings
+from taxonomy import OWASP
 from verifier import verify
 
 NO_FINDINGS = "Güvenlik açığı tespit edilemedi; bu sonuç kodun tamamen güvenli olduğunu garanti etmez."
@@ -25,7 +26,8 @@ def validate_source(source):
     try:
         # Yalnızca sözdizimi ağacı oluşturulur; kaynak asla çalıştırılmaz.
         ast.parse(source)
-    except (SyntaxError, ValueError, RecursionError) as exc:
+    except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
+        # Aşırı iç içe ifadeler CPython ayrıştırıcısında MemoryError üretir; arayüz çökmemeli.
         line = getattr(exc, "lineno", None)
         raise AnalysisError(f"Python sözdizimi okunamadı (satır: {line or '?'}). Dosyayı kontrol edin.") from exc
 
@@ -43,12 +45,28 @@ def decode_source(data):
 
 
 def run_scan(source, filename, on_progress=None):
+    with scan_budget() as budget:
+        report = _run_scan(source, filename, on_progress)
+    report["budget"] = {"llm_calls": budget.used_calls, "max_llm_calls": config.MAX_LLM_CALLS,
+                        "max_scan_seconds": config.MAX_SCAN_SECONDS, "exhausted": budget.exhausted}
+    if budget.exhausted:
+        report["warning"] = "\n".join(filter(None, [report["warning"],
+            "Süre/çağrı bütçesi doldu; kalan parçalar analiz edilmedi (OWASP LLM10 sınırı)."]))
+    # OWASP LLM02 / CWE-532: indirilen JSON/TXT raporu sabit parola/anahtar değerlerini taşımaz.
+    secrets = secret_literals(source)
+    report = mask_secrets(report, secrets)
+    report["secrets_masked"] = len(secrets)
+    return report
+
+
+def _run_scan(source, filename, on_progress=None):
     validate_source(source)
     chunks, structure = make_chunks(source)
     candidates = find_candidates(source, filename)
     progress = on_progress or (lambda message: None)
     progress("Yerel Ollama ve model kontrol ediliyor…")
-    check_model()
+    model_info = check_model()
+    model_info = model_info if isinstance(model_info, dict) else {}
     steps = []
     collected = []
     history = []
@@ -121,6 +139,7 @@ def run_scan(source, filename, on_progress=None):
                               "evidence_check": check["reason"],
                               "verification_status": reviews[finding["id"]]["status"],
                               "verification_reason": reviews[finding["id"]]["reason"],
+                              "owasp": OWASP.get(finding.get("category"), ""),
                               "label": "Olası güvenlik açığı"})
     unique = deduplicate(ground_findings(collected, candidates, history))
     final_findings = [f for f in unique if f["evidence_valid"] and f.get("operation_supported", True) and f["verification_status"] != "Reddedildi"]
@@ -140,6 +159,7 @@ def run_scan(source, filename, on_progress=None):
     return {
         "report_version": config.REPORT_VERSION,
         "filename": filename, "model": config.OLLAMA_MODEL,
+        "model_digest": model_info.get("digest"),
         "created_at": datetime.now(timezone.utc).isoformat(),
         "summary": summary,
         "notice": "Bu statik yapay zekâ analizi açıkları kesin olarak kanıtlamaz; insan incelemesi gerektirir.",
@@ -157,6 +177,7 @@ def run_scan(source, filename, on_progress=None):
 def report_text(report):
     lines = ["Mini ZeroDay Detector — Güvenlik Raporu",
              f"Dosya: {report['filename']}", f"Model: {report['model']}",
+             f"Model digest: {report.get('model_digest') or 'bilinmiyor'}",
              f"Tarih (UTC): {report['created_at']}", report["summary"], report["notice"]]
     if report["warning"]:
         lines.append(report["warning"])
@@ -170,6 +191,7 @@ def report_text(report):
                       f"Risk: {finding['risk']}", f"Satır {finding['line']}: {finding['code']}",
                       f"Dosya: {finding.get('filename', report['filename'])}",
                       f"CWE: {finding.get('cwe') or 'Belirtilmedi'}",
+                      f"OWASP: {finding.get('owasp') or 'Belirtilmedi'}",
                       f"Model alıntısı: {finding.get('evidence', '')}",
                       f"Programatik kanıt kontrolü: {finding.get('evidence_check', '')}",
                       f"Açıklama: {finding['description']}", f"Tespit gerekçesi: {finding['reason']}",

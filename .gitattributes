@@ -1,0 +1,7 @@
+# Kaynak ve ölçüm dosyaları her platformda LF ile tutulur.
+# evaluate.py ham baytları okuyup SHA-256 karşılaştırdığı için Windows'ta
+# CRLF'e dönüştürülen dosyalar bütünlük kontrolünü ve testleri bozar.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary

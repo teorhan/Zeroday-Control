@@ -1,4 +1,61 @@
-# Gerçek ölçümler — 27 Ekim 2026
+# Gerçek ölçümler
+
+## v7 — `qwen2.5:3b` (genel amaçlı model) + OWASP sertleştirme (1 Aralık 2026)
+
+Ders şartı gereği kod-özel `qwen2.5-coder:3b` yerine genel amaçlı `qwen2.5:3b` (digest `357c53fb659c`)
+kullanıldı. Aynı 40 dosya, aynı manifest; manifest ve eski raporlar değiştirilmedi.
+
+| Ölçüt (TP/FN/FP) | v6 coder (replay) | v7 ilk çalıştırma | v7 son (taze) |
+| --- | ---: | ---: | ---: |
+| Katı CWE+satır, aday | 18/2/4 | 18/2/11 | 18/2/9 |
+| Katı CWE+satır, ajan destekli | 14/6/2 | 16/4/9 | **15/5/4** |
+| Tür+satır, aday | 20/0/2 | 20/0/9 | 20/0/7 |
+| Tür+satır, ajan destekli | 16/4/0 | 18/2/7 | **17/3/2** |
+| Güvenli dosyada destekli yanlış alarm | %0 | %15 | **%0** |
+| Tamamlanan | 40/40 | 40/40 | 40/40 (27 dk, CPU) |
+
+- **İlk çalıştırma** genel modelin güvenli varyantları (ip doğrulamalı liste komutu, `is_relative_to`,
+  `login_required`+`abort`, oyun zarı, `mktemp` yolu) "destekleniyor" işaretlediğini gösterdi.
+- Üç AST tabanlı kural eklendi: (1) kategoriye özgü görünür koruma varken ajan desteği "Yetersiz kanıt"a
+  iner (ret değil); (2) güvenlik bağlamı (token/parola/sıfırlama/OTP… adı) olmayan rastgelelik otomatik
+  desteklenmez; (3) `tempfile.mktemp()` gibi uygulamanın ürettiği yollar path traversal adayı değildir.
+  [Replay](qwen25-3b-v7-replay.md) (aynı ham kararlar) yalnız 1. kuralla destekli FP'yi 7→5 indirdi.
+- **v7 son**: destekli bulgularda güvenli dosyada yanlış alarm yok. Kalan 2 destekli tür+satır FP,
+  `case_037/039` dosyalarındaki yeni SSRF adaylarıdır: `requests.get(url)` gerçekten çağırandan gelen URL'yi
+  çekiyor, ancak manifest bu dosyalarda yalnız TLS (CWE-295) bekliyor. Katı ölçütteki diğer 2 FP/FN
+  CWE-94/CWE-95 etiket farkıdır.
+- Model çağrıları deterministik değildir: iki taze çalıştırma arasında destekli TP 16↔15 oynadı
+  (`case_009` Path Traversal, `case_033` erişim kontrolü belirsiz kaldı). Aday düzeyinde 20/20 tür+satır korunur.
+- [v7 son rapor](qwen25-3b-v7-final.md) · [v7 ilk](qwen25-3b-v7.md) · [replay](qwen25-3b-v7-replay.md)
+### RAG — gerçek Open WebUI 0.13.5 ölçümü ve filtre içi RAG
+
+Belge düzeyinde: beklenen belge ilk k farklı belge içinde mi? Open WebUI satırları Docker'daki gerçek kurulumun
+`/api/v1/retrieval/query/collection` uç noktasıyla ölçüldü ([owui-e2e-v7.md](owui-e2e-v7.md)).
+
+| Geri getirici (46 belge) | Soru seti | hit@1 | hit@3 | hit@5 |
+| --- | --- | ---: | ---: | ---: |
+| Open WebUI, varsayılan gömme (MiniLM) + hybrid, ham soru | geliştirme (44) | 0.48 | 0.71 | 0.80 |
+| Open WebUI + varsayılan sorgu üretimi (sohbetteki yol)* | geliştirme | 0.49 | 0.71 | 0.76 |
+| Open WebUI + İngilizce sorgu şablonu* | geliştirme | 0.51 | 0.76 | 0.78 |
+| **Filtre içi RAG** (Türkçe uyumlu BM25 + eş anlamlılar) | geliştirme (44) | **0.91** | **1.00** | 1.00 |
+| **Filtre içi RAG** | **holdout (20, ayarlamada kullanılmadı)** | **0.70** | **0.90** | 1.00 |
+
+\* 48 belgelik ilk sürümde ölçüldü (merkez belgeler henüz çıkarılmamıştı).
+
+- Open WebUI'de reranker yokken BM25 yalnız aday havuzunu genişletir; son sıralamayı gömme modeli yapar
+  (`RerankCompressor` kaynak koduyla doğrulandı). İngilizce MiniLM Türkçe sorularda zayıf kaldı.
+- `qwen2.5:3b` gömme modeli olarak kullanılamadı: Ollama 0.40.19 `501: ... Start it with --embeddings` döndürdü.
+- Her konuya değinen iki merkez belge (indeks, yanıt formatı) aramayı kirlettiği için bilgi tabanından çıkarıldı.
+- Geliştirme sorularını ve eş anlamlı sözlüğünü aynı kişi hazırladı; holdout satırı daha gerçekçi tahmindir.
+- Yanıt doğruluğu: gerçek Open WebUI sohbetinde üç doğrulama sorusu doğru yanıtlandı (SQLi satır 4/CWE-89/Risk,
+  komut enjeksiyonu + LLM01 uyarısı, zar sorusu "Hayır"). 3B model "Değerlendirme" alanını bazen boş bırakıyor.
+- Open WebUI akış denemeleri (filtre + RAG + sistem talimatı, gerçek model):
+  [v1](webui-smoke-qwen25-3b-v1.md) şablon yer tutucularını kopyaladı ve zar sorusunu yanlış yanıtladı;
+  yanıt iskeleti, LLM01 yorum tespiti, iki kipli talimat ve SSS belgesi sonrası [v4](webui-smoke-qwen25-3b-v4.md)'te
+  SQLi/komut enjeksiyonu doğru satır+CWE+düzeltmeyle, zar sorusu "Hayır" olarak yanıtlandı. v4'te LLM01 uyarı
+  cümlesi bu kez yazılmadı (v3'te yazılmıştı); 3B model talimata her çalıştırmada uymuyor.
+
+# Önceki ölçümler — 27 Ekim 2026
 
 Bu klasördeki sonuçlar mevcut **yerel `qwen2.5-coder:3b`** modeliyle ölçüldü.
 Kaynak dosyalar çalıştırılmadı; test beklentileri ajanlara verilmedi.

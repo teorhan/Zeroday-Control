@@ -8,12 +8,16 @@ iki ayrı sistem talimatıyla Security Analyzer ve Security Verifier görevlerin
 üstlenir. Bu proje yeni bir zero-day açığını keşfetmeyi veya bütün açıkları
 bulmayı garanti etmez.
 
+Ders teslimi Ollama + Open WebUI üzerinden yapılır: `qwen2.5:3b` modeli, `openwebui/knowledge/`
+RAG bilgi tabanı ve aynı AST motorundan üretilen Open WebUI filtresi. Kurulum:
+[openwebui/INSTALL.md](openwebui/INSTALL.md). Bu belge motorun ve Streamlit sürümünün ayrıntılarını anlatır.
+
 ## Teknolojiler ve gereksinimler
 
 - Python **3.11 veya üzeri**
 - Streamlit (`requirements.txt` dosyasında tanımlı tek doğrudan bağımlılık)
 - Kurulu ve çalışan Ollama, `http://localhost:11434`
-- Önceden indirilmiş `qwen2.5-coder:3b` modeli
+- Önceden indirilmiş `qwen2.5:3b` modeli (genel amaçlı; kod-özel "coder" modeller kullanılmaz)
 - Diğer işlemler için yalnızca Python standart kütüphanesi
 
 ## Windows PowerShell ile kurulum
@@ -51,7 +55,7 @@ ollama list
 Invoke-RestMethod http://localhost:11434/api/tags
 ```
 
-Listede `qwen2.5-coder:3b` bulunmalı. Model bulunamazsa uygulama açıklayıcı hata
+Listede `qwen2.5:3b` bulunmalı. Model bulunamazsa uygulama açıklayıcı hata
 gösterir; yeniden indirme yapmaz.
 
 ## Uygulamayı başlatma
@@ -60,11 +64,11 @@ Bu bilgisayarda hazırlanan `.venv` ortamıyla doğrudan çalıştırmak için V
 **Terminal → New Terminal** açıp şu komutları sırayla çalıştırın:
 
 ```powershell
-cd C:\Users\teorh\Documents\GitHub\Zeroday-Control
+cd <proje klasörü>
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Projeyi başka bir klasöre aldıysanız `cd` yolunu değiştirin. Başka bir bilgisayarda
+Başka bir bilgisayarda
 önce yukarıdaki kurulum adımlarıyla o bilgisayara ait sanal ortamı oluşturun.
 Analiz için **Ollama uygulaması da açık olmalı**; mevcut modeli tekrar indirmeniz gerekmez.
 
@@ -153,20 +157,27 @@ diğer parçalar incelenmeye devam eder. Başarısız/kısmi analiz temiz sonuç
 
 ### Merkezi CWE tablosu
 
-| Tür | Varsayılan CWE |
-| --- | --- |
-| SQL Injection | CWE-89 |
-| Command Injection | CWE-78 |
-| Path Traversal | CWE-22 |
-| Code Injection | CWE-94 |
-| Güvensiz deserialization | CWE-502 |
-| Sabit gizli bilgi | CWE-798 |
-| Güvenlik amaçlı zayıf rastgelelik | CWE-338 |
-| Güvensiz geçici dosya | CWE-377 |
-| Eksik erişim kontrolü | CWE-862 |
-| TLS doğrulamasının kapatılması | CWE-295 |
+| Tür | Varsayılan CWE | OWASP 2021 |
+| --- | --- | --- |
+| SQL Injection | CWE-89 | A03 |
+| Command Injection | CWE-78 | A03 |
+| Path Traversal | CWE-22 | A01 |
+| Code Injection | CWE-94 | A03 |
+| Güvensiz deserialization | CWE-502 | A08 |
+| Sabit gizli bilgi | CWE-798 | A07 |
+| Güvenlik amaçlı zayıf rastgelelik | CWE-338 | A02 |
+| Güvensiz geçici dosya | CWE-377 | A04 |
+| Eksik erişim kontrolü | CWE-862 | A01 |
+| TLS doğrulamasının kapatılması | CWE-295 | A02 |
+| SSRF (v7) | CWE-918 | A10 |
+| Zayıf kriptografik özet (v7) | CWE-328 | A02 |
+| Server-Side Template Injection (v7) | CWE-1336 | A03 |
+| Güvensiz arşiv çıkarma / Zip Slip (v7) | CWE-22 | A01 |
+| Debug modu (v7) | CWE-489 | A05 |
+| XXE (v7) | CWE-611 | A05 |
+| JWT imza doğrulamasının atlanması (v7) | CWE-347 | A08 |
 
-Tablo, risk tanımları ve genel düzeltme şablonları `taxonomy.py` içindedir.
+Tablo, OWASP eşlemesi, risk tanımları ve genel düzeltme şablonları `taxonomy.py` içindedir.
 Belirsiz `other` kategorisine CWE zorlanmaz. Eski CWE-95 beklentileri değiştirilmedi;
 CWE-94/CWE-95 yalnız ek tür metriğinde aynı aile kabul edilir.
 
@@ -193,8 +204,10 @@ CWE-94/CWE-95 yalnız ek tür metriğinde aynı aile kabul edilir.
 
 - Kaynak kod yalnızca yerel Ollama `/api/chat` adresine gönderilir. Model kontrolü
   `/api/tags` üzerinden yapılır. Bulut API'si, ücretli servis veya çevrimiçi LLM yoktur.
-- Ollama adresi `config.py` içinde sabit localhost adresidir; arayüzden değiştirilemez.
-  Sistem proxy ayarları kullanılmaz ve HTTP yönlendirmeleri reddedilir.
+- Ollama adresi varsayılan olarak localhost'tur; arayüzden değiştirilemez. Docker için
+  `OLLAMA_URL` ortam değişkeni verilebilir ama yalnız `http` şemalı `localhost`, `127.0.0.1`,
+  `::1`, `host.docker.internal` ve `ollama` ana makineleri kabul edilir (kullanıcı adı/parola,
+  sorgu veya yol içeren adresler reddedilir). Sistem proxy ayarları kullanılmaz ve HTTP yönlendirmeleri reddedilir.
 - Yüklenen dosya diske kaydedilmez, içe aktarılmaz ve çalıştırılmaz. `ast.parse`
   yalnızca sözdizimi ağacı oluşturur. `exec`, `eval` veya subprocess ile kod yürütülmez.
 - Kaynaktaki talimatlar ajanlara güvenilmeyen veri olarak verilir. Modele araç veya
@@ -203,14 +216,29 @@ CWE-94/CWE-95 yalnız ek tür metriğinde aynı aile kabul edilir.
   dinler. Analiz için dış bağlantı, otomatik indirme veya güncelleme yapılmaz.
 - Model ve bağımlılıklar kurulduktan sonra internet kapalıyken uygulama kullanılabilir.
   Tarayıcı, yerel Streamlit ve Ollama servisleri çalışıyor olmalıdır.
-- İndirilen raporlar kaynak satırları ve olası parolalar içerebilir; paylaşırken dikkat edin.
+- Sabit gizli değerler (parola, API anahtarı, token) JSON/TXT raporlarında ve Open WebUI
+  filtresinin modele eklediği olgularda `ab***` biçiminde maskelenir. Raporlar yine de kaynak
+  satırları içerir; paylaşırken dikkat edin.
+
+### OWASP sertleştirmesi (v7)
+
+| OWASP | Risk | Uygulanan önlem | Dosya |
+| --- | --- | --- | --- |
+| LLM01 | Prompt injection | Kaynak her istekte tahmin edilemeyen sınır etiketi (`<<U…:SOURCE>>`) içinde verilir. Veri akışı kategorilerinde modelin AST ile doğrulanamayan "ilgisiz işlem/güvenlik dışı kullanım" muafiyeti adayı düşüremez; aday belirsiz kalır. | `source_context.py`, `consistency.py` |
+| LLM02 | Hassas bilgi ifşası | Raporlarda sabit gizli değer maskeleme | `risk_candidates.py`, `pipeline.py` |
+| LLM03 | Tedarik zinciri | Kullanılan modelin Ollama manifest digest değeri rapora yazılır | `ollama_client.py` |
+| LLM05 | Hatalı çıktı işleme | Model metni düz metin gösterilir; JSON şeması + Python doğrulaması (mevcut) | `app.py`, `analyzer.py` |
+| LLM10 | Sınırsız tüketim | Tarama başına süre (1800 sn) ve model çağrısı (400) bütçesi; aşılırsa sonuç eksik sayılır. Aşırı iç içe ifadelerde ayrıştırıcının `MemoryError` hatası kontrollü hataya çevrilir. | `ollama_client.py`, `pipeline.py` |
+| A01–A10 | Kapsam | SSRF, zayıf hash, SSTI, Zip Slip, debug, XXE, JWT kategorileri; ek komut/kod API'leri; aday başına O(n²) koruma taraması kaldırıldı | `risk_candidates.py`, `taxonomy.py` |
+| — | Kanıt | Model alıntısı satır satır eşleşmeli; "x" gibi anlamsız parçalar kanıt sayılmaz | `evidence.py` |
 
 ## 3B'den 7B'ye geçiş
 
-7B modelinin **önceden yerelde kurulu olması** gerekir. Aynı terminalde:
+7B modelinin **önceden yerelde kurulu olması** gerekir. Ders teslimi CPU ve küçük model
+şartı nedeniyle 3B ile yapılır; 7B yalnız karşılaştırma içindir. Aynı terminalde:
 
 ```powershell
-$env:OLLAMA_MODEL = "qwen2.5-coder:7b"
+$env:OLLAMA_MODEL = "qwen2.5:7b"
 python -m streamlit run app.py
 ```
 
@@ -241,6 +269,12 @@ Remove-Item Env:OLLAMA_MODEL -ErrorAction SilentlyContinue
 | `audit_failures.py` | Önceki kayıtların neden sınıflaması; modele bağlanmaz |
 | `compare_evaluations.py` | Aynı kaynak/beklentilerde eski/yeni ölçüm karşılaştırması |
 | `replay_finalization.py` | Kayıtlı gerçek model kararlarıyla yalnız son rapor katmanını yeniden yürütme |
+| `build_openwebui.py` | AST motorundan tek dosyalık Open WebUI filtresi ve model JSON'u üretme |
+| `knowledge_retrieval.py` | Filtre içi RAG: bölüm bazlı, Türkçe uyumlu BM25, eş anlamlılar, kategori → CWE kartı |
+| `rag_eval.py` | Bilgi tabanının geri getirme ölçümü (filter / BM25 / dense / hybrid, hit@k, MRR) |
+| `webui_smoke.py` | Open WebUI akışını (filtre + RAG + sistem talimatı) Docker olmadan gerçek yerel modelle deneme |
+| `owui_e2e.py` | Çalışan bir Open WebUI'ye INSTALL adımlarını API ile uygulayıp gerçek geri getirme ve sohbeti ölçme |
+| `openwebui/` | Teslim paketi: INSTALL.md, bilgi tabanı, filtre, model tanımı, RAG soru seti |
 | `tests/` | Statik örnekler ve sahte yanıtlı otomatik testler |
 
 Dört kişi arayüz/rapor, analiz ajanı, doğrulama/akış ve bağlantı/testler
@@ -348,7 +382,24 @@ adımlarını kullanın. Etiketleri bilinmeyen dosyada oran hesaplanamaz. Yerel 
 harici Python benchmark'ı aynı manifest biçimi ve `--root` ile kullanılabilir;
 otomatik indirme veya harici koleksiyona özel dönüştürücü eklenmedi.
 
-### Son sürüm — v6 rapor katmanı (27 Ekim 2026)
+### Son sürüm — v7 Open WebUI teslimi ve OWASP sertleştirme (1 Aralık 2026)
+
+- **129 otomatik test geçti** (Streamlit arayüz testleri dahil, atlanan yok). Streamlit yerelde başlatıldı,
+  HTTP 200 alındı. Teslim paketi Docker'daki gerçek **Open WebUI 0.13.5** üzerinde INSTALL.md adımlarıyla
+  (API üzerinden, `owui_e2e.py`) kuruldu; model JSON'u gerçek Import uç noktasından geçti, filtre ve bilgi
+  tabanı çalıştı, üç doğrulama sohbeti doğru yanıtlandı.
+- RAG: Open WebUI'nin varsayılan gömme modeliyle Türkçe sorularda ilk 3 isabeti %71–73'te kaldı; ek indirme
+  gerektirmeyen **filtre içi RAG** (`knowledge_retrieval.py`) eklendi: holdout soru setinde ilk 3 isabeti %90.
+- Model `qwen2.5:3b` (genel amaçlı, CPU). Taze 40 dosyalık ölçümde ajan destekli tür+satır **17/20**,
+  güvenli dosyalarda destekli yanlış alarm **%0**; aday düzeyinde 20/20. Ayrıntı ve v6 karşılaştırması:
+  [evaluation_results/README.md](evaluation_results/README.md).
+- Open WebUI paketi: 46 belgelik bilgi tabanı (OWASP Top 10, OWASP LLM Top 10 2025, 16 CWE kartı,
+  7 cheat sheet, SSS/yanlış alarmlar, proje belgeleri), AST + filtre içi RAG filtresi, model JSON'u, kurulum talimatı.
+  Hoca yalnız `qwen2.5:3b` indirir; gömme için Open WebUI'nin imajda gelen varsayılan modeli kullanılır.
+- Bilinen sınırlar: 3B model yanıt biçimine her zaman uymaz; ölçüm koleksiyonu geliştirme setidir,
+  holdout ve Docker içindeki gerçek Open WebUI kurulumu bu ortamda test edilmedi.
+
+### Önceki sürüm — v6 rapor katmanı (27 Ekim 2026)
 
 - **78 otomatik test geçti.** İki ajan, Streamlit arayüzü, yerel Qwen 3B ve 7B ayar
   desteği korundu; yeni ağır bağımlılık eklenmedi.

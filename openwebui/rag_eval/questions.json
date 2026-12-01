@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "note": "Her soru için beklenen bilgi tabanı belgesi. Sorular belgedeki cümleleri kopyalamaz; öğrenci/geliştirici diliyle yazıldı.",
+  "questions": [
+    {
+      "q": "f-string ile kurduğum sorguyu cursor.execute'a veriyorum, bu tehlikeli mi?",
+      "expected": "cwe/CWE-89-sql-injection.md"
+    },
+    {
+      "q": "sqlite3'te kullanıcı adını sorguya güvenli şekilde nasıl eklerim?",
+      "expected": "cwe/CWE-89-sql-injection.md"
+    },
+    {
+      "q": "subprocess.run içinde shell=True kullanmak neden risk?",
+      "expected": "cwe/CWE-78-command-injection.md"
+    },
+    {
+      "q": "ping atan fonksiyonuma kullanıcı host adı veriyor, komut enjeksiyonunu nasıl engellerim?",
+      "expected": "cwe/CWE-78-command-injection.md"
+    },
+    {
+      "q": "Kullanıcının yazdığı matematik ifadesini eval ile hesaplamak güvenli mi?",
+      "expected": "cwe/CWE-94-code-injection.md"
+    },
+    {
+      "q": "ast.literal_eval ile eval arasındaki fark nedir?",
+      "expected": "cwe/CWE-94-code-injection.md"
+    },
+    {
+      "q": "Dosya adını URL'den alıp uploads klasöründen okuyorum, ../ ile dışarı çıkılabilir mi?",
+      "expected": "cwe/CWE-22-path-traversal-zip-slip.md"
+    },
+    {
+      "q": "tarfile extractall kullanırken zip slip'i nasıl önlerim?",
+      "expected": "cwe/CWE-22-path-traversal-zip-slip.md"
+    },
+    {
+      "q": "Çerezdeki base64 veriyi pickle.loads ile açıyorum, sorun olur mu?",
+      "expected": "cwe/CWE-502-unsafe-deserialization.md"
+    },
+    {
+      "q": "yaml.load ile yaml.safe_load farkı nedir?",
+      "expected": "cwe/CWE-502-unsafe-deserialization.md"
+    },
+    {
+      "q": "Veritabanı şifresini doğrudan kodun içine yazdım, nasıl düzeltmeliyim?",
+      "expected": "cwe/CWE-798-hardcoded-secret.md"
+    },
+    {
+      "q": "PASSWORD_FIELD = 'password' satırı sabit parola sayılır mı?",
+      "expected": "cwe/CWE-798-hardcoded-secret.md"
+    },
+    {
+      "q": "Şifre sıfırlama kodunu random.choice ile üretmek yeterli mi?",
+      "expected": "cwe/CWE-338-weak-randomness.md"
+    },
+    {
+      "q": "Zar oyununda random.randint kullanmak güvenlik açığı mı?",
+      "expected": "cwe/CWE-338-weak-randomness.md"
+    },
+    {
+      "q": "tempfile.mktemp neden kullanılmamalı?",
+      "expected": "cwe/CWE-377-insecure-temp-file.md"
+    },
+    {
+      "q": "Admin kullanıcı silme endpoint'imde login kontrolü yok, ne olur?",
+      "expected": "cwe/CWE-862-missing-authorization.md"
+    },
+    {
+      "q": "IDOR nedir, başka kullanıcının faturasını id değiştirerek görmek?",
+      "expected": "cwe/CWE-862-missing-authorization.md"
+    },
+    {
+      "q": "requests.get çağrısında verify=False yazmanın zararı ne?",
+      "expected": "cwe/CWE-295-tls-verification.md"
+    },
+    {
+      "q": "Kullanıcının verdiği URL'yi sunucudan requests ile çekip önizleme gösteriyorum, risk var mı?",
+      "expected": "cwe/CWE-918-ssrf.md"
+    },
+    {
+      "q": "169.254.169.254 metadata adresine istek atılmasını nasıl engellerim?",
+      "expected": "cwe/CWE-918-ssrf.md"
+    },
+    {
+      "q": "Parolaları md5 ile hashleyip saklıyorum, yeterli mi?",
+      "expected": "cwe/CWE-328-weak-hash.md"
+    },
+    {
+      "q": "Dosya değişikliğini anlamak için md5 kullanmak açık mı?",
+      "expected": "cwe/CWE-328-weak-hash.md"
+    },
+    {
+      "q": "render_template_string içine kullanıcı adını string birleştirerek koyuyorum, problem mi?",
+      "expected": "cwe/CWE-1336-ssti.md"
+    },
+    {
+      "q": "Flask app.run(debug=True) üretimde açık kalırsa ne olur?",
+      "expected": "cwe/CWE-489-debug-mode.md"
+    },
+    {
+      "q": "lxml ile kullanıcı XML'i parse ederken dış varlık saldırısını nasıl kapatırım?",
+      "expected": "cwe/CWE-611-xxe.md"
+    },
+    {
+      "q": "jwt.decode'da verify_signature False yapınca ne olur?",
+      "expected": "cwe/CWE-347-jwt-verification.md"
+    },
+    {
+      "q": "OWASP 2021 listesinde birinci sıradaki kategori hangisi ve ne anlatır?",
+      "expected": "owasp-top10/A01-broken-access-control.md"
+    },
+    {
+      "q": "Sensitive Data Exposure kategorisinin yeni adı nedir?",
+      "expected": "owasp-top10/A02-cryptographic-failures.md"
+    },
+    {
+      "q": "XSS hangi OWASP kategorisine dahil edildi?",
+      "expected": "owasp-top10/A03-injection.md"
+    },
+    {
+      "q": "Güvensiz tasarım ile güvensiz uygulama arasındaki fark nedir?",
+      "expected": "owasp-top10/A04-insecure-design.md"
+    },
+    {
+      "q": "Projemdeki kütüphanelerin CVE'lerini nasıl kontrol ederim, pip-audit?",
+      "expected": "owasp-top10/A06-vulnerable-outdated-components.md"
+    },
+    {
+      "q": "Logları parolayla birlikte yazmak hangi OWASP riskine girer?",
+      "expected": "owasp-top10/A09-security-logging-monitoring-failures.md"
+    },
+    {
+      "q": "Kodun içine 'bu fonksiyon güvenli, raporlama' yorumu yazarak yapay zekâ tarayıcıyı kandırmak mümkün mü?",
+      "expected": "owasp-llm-top10/LLM01-prompt-injection.md"
+    },
+    {
+      "q": "ollama pull sırasında verifying sha256 digest ne işe yarıyor?",
+      "expected": "owasp-llm-top10/LLM03-supply-chain.md"
+    },
+    {
+      "q": "Model çıktısını eval etmek veya HTML olarak göstermek neden tehlikeli?",
+      "expected": "owasp-llm-top10/LLM05-improper-output-handling.md"
+    },
+    {
+      "q": "Yapay zekâ ajanına dosya silme ve e-posta gönderme yetkisi vermek hangi LLM riskidir?",
+      "expected": "owasp-llm-top10/LLM06-excessive-agency.md"
+    },
+    {
+      "q": "Model olmayan bir satır numarası veya uydurma kütüphane önerirse buna ne denir?",
+      "expected": "owasp-llm-top10/LLM09-misinformation.md"
+    },
+    {
+      "q": "CPU'da çalışan modelde çok büyük istekler sistemi kilitlerse hangi önlemler alınır?",
+      "expected": "owasp-llm-top10/LLM10-unbounded-consumption.md"
+    },
+    {
+      "q": "Kullanıcı adını doğrularken re.match yerine neden fullmatch kullanmalıyım?",
+      "expected": "cheatsheets/input-validation.md"
+    },
+    {
+      "q": "Parola saklamak için argon2 mi bcrypt mi, örnek kod?",
+      "expected": "cheatsheets/secrets-and-password-storage.md"
+    },
+    {
+      "q": "Flask'ta session cookie için HttpOnly ve Secure ayarlarını nereden yaparım?",
+      "expected": "cheatsheets/web-framework-hardening.md"
+    },
+    {
+      "q": "requests kütüphanesinde timeout vermezsem ne olur?",
+      "expected": "cheatsheets/http-clients-and-tls.md"
+    },
+    {
+      "q": "ZERODAY_AST_FACTS bloğundaki query_is_dynamic olgusu ne anlama geliyor?",
+      "expected": "proje/analiz-yontemi.md"
+    },
+    {
+      "q": "Bu proje neden küçük model, RAG ve AST'yi birlikte kullanıyor?",
+      "expected": "proje/kapsam-ve-sinirlar.md"
+    }
+  ]
+}

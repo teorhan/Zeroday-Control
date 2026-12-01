@@ -226,3 +226,10 @@ evaluation_results/latest.json
 evaluation_results/holdout.json
 evaluation_results/latest.md
 evaluation_results/holdout.md
+
+# graphify: paylaşılacak çıktılar (graph.html, graph.json, GRAPH_REPORT.md, before/) izlenir;
+# yerel önbellek ve makineye özel yollar izlenmez.
+graphify-out/cache/
+graphify-out/.graphify_*
+graphify-out/cost.json
+graphify-out/manifest.json

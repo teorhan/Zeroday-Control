@@ -11,6 +11,30 @@ TYPES = {
     "unsafe_file": ("Güvensiz geçici dosya", "CWE-377", "Orta", "Dosyayı atomik oluşturan TemporaryFile/NamedTemporaryFile/mkstemp yöntemlerini kullanın."),
     "access_control": ("Eksik erişim kontrolü", "CWE-862", "Yüksek", "Hassas işlemin sunucu tarafındaki kimlik ve yetki kontrollerini uygulayın."),
     "tls_verification": ("TLS sertifika doğrulamasının kapatılması", "CWE-295", "Yüksek", "Sertifika doğrulamasını açın ve gerekiyorsa güvenilen CA deposunu yapılandırın."),
+    # OWASP Top 10 (2021) kapsamını genişleten kategoriler.
+    "ssrf": ("Server-Side Request Forgery (SSRF)", "CWE-918", "Yüksek", "Hedef URL'yi izinli şema/host listesiyle doğrulayın; iç ağ ve metadata adreslerini engelleyin, yönlendirmeleri kapatın."),
+    "weak_hash": ("Zayıf kriptografik özet", "CWE-328", "Orta", "Parola için bcrypt/scrypt/argon2 veya hashlib.pbkdf2_hmac; bütünlük için SHA-256 ve üzeri kullanın."),
+    "ssti": ("Server-Side Template Injection", "CWE-1336", "Yüksek", "Şablon metnini sabit tutun, kullanıcı verisini yalnızca bağlam değişkeni olarak verin; gerekirse SandboxedEnvironment kullanın."),
+    "archive_extraction": ("Güvensiz arşiv çıkarma (Zip Slip)", "CWE-22", "Yüksek", "tarfile için filter='data' kullanın; her üyenin hedef yolunu kanonikleştirip izinli kök içinde kaldığını doğrulayın."),
+    "debug_mode": ("Üretimde hata ayıklama modu", "CWE-489", "Orta", "debug=True ayarını üretimden kaldırın ve ortam değişkeniyle yalnız geliştirmede açın."),
+    "xxe": ("XML External Entity (XXE)", "CWE-611", "Yüksek", "Güvenilmeyen XML için defusedxml kullanın veya lxml'de resolve_entities=False, no_network=True ayarlayın."),
+    "jwt_verification": ("JWT imza doğrulamasının atlanması", "CWE-347", "Yüksek", "jwt.decode çağrısında imza doğrulamasını açık tutun ve algorithms listesini sabitleyin; 'none' algoritmasını reddedin."),
+}
+
+# Her kategori için OWASP Top 10 (2021) eşlemesi; RAG belgeleri ve raporlar aynı kodu kullanır.
+OWASP = {
+    "sql_injection": "A03:2021-Injection", "command_injection": "A03:2021-Injection",
+    "code_injection": "A03:2021-Injection", "ssti": "A03:2021-Injection",
+    "path_traversal": "A01:2021-Broken Access Control", "archive_extraction": "A01:2021-Broken Access Control",
+    "access_control": "A01:2021-Broken Access Control",
+    "unsafe_deserialization": "A08:2021-Software and Data Integrity Failures",
+    "jwt_verification": "A08:2021-Software and Data Integrity Failures",
+    "hardcoded_secret": "A07:2021-Identification and Authentication Failures",
+    "weak_randomness": "A02:2021-Cryptographic Failures", "weak_hash": "A02:2021-Cryptographic Failures",
+    "tls_verification": "A02:2021-Cryptographic Failures",
+    "unsafe_file": "A04:2021-Insecure Design",
+    "debug_mode": "A05:2021-Security Misconfiguration", "xxe": "A05:2021-Security Misconfiguration",
+    "ssrf": "A10:2021-Server-Side Request Forgery",
 }
 
 GUIDANCE = {
@@ -24,13 +48,25 @@ GUIDANCE = {
     "unsafe_file": "Generating a temporary filename and opening it later creates a race. Atomic temporary file creation avoids this specific race.",
     "access_control": "Establish a sensitive externally accessible operation and inspect decorators/helper authorization and inline guards. A library helper alone does not imply a missing access control flaw.",
     "tls_verification": "Disabling server certificate verification in an HTTPS client removes peer authentication. A similarly named unrelated option does not establish this risk.",
+    "ssrf": "A server-side HTTP request to a URL influenced by external input can reach internal services or cloud metadata. A fixed host with only a validated path/query, or a strict scheme+host allowlist checked before the request, prevents it.",
+    "weak_hash": "MD5/SHA-1 are broken for passwords, signatures and integrity against attackers. Checksums, cache keys or non-security identifiers are not this risk; usedforsecurity=False documents that intent.",
+    "ssti": "Rendering a template whose TEXT comes from external input lets the attacker run template expressions (often code execution). Passing user data only as template variables to a constant template is safe.",
+    "archive_extraction": "extractall/unpack_archive writes member paths from the archive; '../' or absolute names escape the target directory. tarfile filter='data' or per-member canonical containment checks prevent it.",
+    "debug_mode": "Framework debug mode exposes stack traces and, in Flask/Werkzeug, an interactive console that executes code. It is a risk when it can reach production, not in a local-only script.",
+    "xxe": "XML parsers that resolve external entities can read local files or make network requests. defusedxml or a parser with entity resolution and network access disabled prevents it.",
+    "jwt_verification": "Decoding a JWT without signature verification, or accepting the 'none' algorithm, lets an attacker forge claims. Decoding only for display after a verified decode is different.",
 }
 
 # Bu aile tablosu değerlendirmede tür metriği içindir; eski katı CWE puanı değiştirilmez.
 CWE_FAMILY = {row[1]: key for key, row in TYPES.items()}
 CWE_FAMILY.update({"CWE-95": "code_injection", "CWE-259": "hardcoded_secret",
                    "CWE-321": "hardcoded_secret", "CWE-330": "weak_randomness",
-                   "CWE-284": "access_control", "CWE-306": "access_control"})
+                   "CWE-284": "access_control", "CWE-306": "access_control",
+                   "CWE-327": "weak_hash", "CWE-916": "weak_hash", "CWE-1336": "ssti",
+                   "CWE-776": "xxe", "CWE-489": "debug_mode", "CWE-215": "debug_mode",
+                   "CWE-345": "jwt_verification", "CWE-470": "code_injection"})
+# CWE-22, path_traversal ve archive_extraction için ortaktır; aile eşlemesi eski türü korur.
+CWE_FAMILY["CWE-22"] = "path_traversal"
 
 
 def category_from_name(name):
@@ -46,6 +82,13 @@ def category_from_name(name):
         "unsafe_file": ("unsafe file", "güvensiz geçici"),
         "access_control": ("access control", "erişim kontrol", "yetki kontrol"),
         "tls_verification": ("tls", "certificate", "sertifika"),
+        "ssrf": ("ssrf", "server-side request", "sunucu taraflı istek"),
+        "weak_hash": ("weak hash", "md5", "sha1", "sha-1", "zayıf özet", "zayıf hash"),
+        "ssti": ("ssti", "template injection", "şablon enjeks"),
+        "archive_extraction": ("zip slip", "archive", "arşiv", "extractall"),
+        "debug_mode": ("debug mode", "debug=true", "hata ayıklama"),
+        "xxe": ("xxe", "external entity", "xml dış varlık"),
+        "jwt_verification": ("jwt",),
     }
     matches = [key for key, words in patterns.items() if any(word in text for word in words)]
     # Birçok türü birlikte sayan etiket doğru bir tür teşhisi sayılmaz.
