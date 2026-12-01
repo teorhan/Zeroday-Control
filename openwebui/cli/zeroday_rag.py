@@ -66,8 +66,15 @@ def validate_url(value):
     host = parts.hostname or ""
     try:
         address = ipaddress.ip_address(host)
-        allowed = ((address.is_private or address.is_loopback) and not address.is_link_local
-                   and not address.is_unspecified and not address.is_multicast)
+        if address.version == 6 and address.ipv4_mapped:  # ::ffff:169.254.169.254 → 169.254.169.254
+            address = address.ipv4_mapped
+        if address.version == 6:
+            # IPv6'da yalnız ::1 ve yerel ağ (fc00::/7); IPv4-uyumlu, 6to4, Teredo vb. gömülü adresler reddedilir.
+            allowed = address.is_loopback or address in ipaddress.ip_network("fc00::/7")
+        else:
+            allowed = ((address.is_private or address.is_loopback) and not address.is_link_local
+                       and not address.is_unspecified and not address.is_multicast)
+        host = str(address)  # bağlantı doğrulanan (normalize edilmiş) adrese kurulur
     except ValueError:
         allowed = host in NAMED_HOSTS
     try:

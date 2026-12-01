@@ -87,14 +87,18 @@ class CliSafetyTests(unittest.TestCase):
         ok = {"http://localhost:11434": "http://localhost:11434", "localhost:11434": "http://localhost:11434",
               "http://127.0.0.1": "http://127.0.0.1:11434", "http://host.docker.internal:11434/":
               "http://host.docker.internal:11434", "http://172.20.112.1:11434": "http://172.20.112.1:11434",
-              "http://192.168.1.10:11434": "http://192.168.1.10:11434", "http://[::1]:11434": "http://[::1]:11434"}
+              "http://192.168.1.10:11434": "http://192.168.1.10:11434", "http://[::1]:11434": "http://[::1]:11434",
+              "http://[::ffff:127.0.0.1]:11434": "http://127.0.0.1:11434", "http://[fd00::5]:11434": "http://[fd00::5]:11434"}
         for value, expected in ok.items():
             with self.subTest(value=value):
                 self.assertEqual(self.cli.validate_url(value), expected)
         for value in ("http://example.com:11434", "http://8.8.8.8:11434", "https://localhost:11434",
                       "http://169.254.169.254", "http://0.0.0.0:11434", "http://user:pw@localhost:11434",
                       "http://localhost:11434/api", "http://localhost:11434?x=1", "http://localhost:99999",
-                      "http://localhost.evil.com:11434", "file:///etc/passwd"):
+                      "http://localhost.evil.com:11434", "file:///etc/passwd",
+                      "http://[::ffff:169.254.169.254]:11434", "http://[::ffff:8.8.8.8]:11434",
+                      "http://[::a9fe:a9fe]:11434", "http://[2002:a9fe:a9fe::1]:11434", "http://[fe80::1]:11434",
+                      "http://[::]:11434", "http://[2001:db8::1]:11434"):
             with self.subTest(value=value):
                 with self.assertRaises(SystemExit):
                     self.cli.validate_url(value)
