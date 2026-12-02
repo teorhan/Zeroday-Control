@@ -9,14 +9,14 @@ ve kodu `ast.parse` ile tarayıp satır, CWE ve OWASP olgularını modele veren 
 | | |
 | --- | --- |
 | Ders | Secure Coding — Gazi Üniversitesi, 2026–2027 Güz |
-| Grup No | `__` |
+| Grup No | Grup 2 |
 | Lisans | [MIT](LICENSE) |
 
-| Ad Soyad | Öğrenci No | GitHub |
-| --- | --- | --- |
-| `__` | `__` | `__` |
-| `__` | `__` | `__` |
-| `__` | `__` | `__` |
+| Ad Soyad | Öğrenci No |
+| --- | --- | 
+| Bedirhan Yigit | 22118080025 |
+| Taha Emre Orhan | 22118080051 |
+| Mehmet Mete Köksal | 24118080026  | 
 
 ## Teslim
 
@@ -106,4 +106,4 @@ kullanılabilir. **Örnek dosyaları doğrudan çalıştırmayın, yalnız uygul
 
 ## Lisans
 
-[MIT](LICENSE) © 2026 Zeroday-Control — Grup `__`
+[MIT](LICENSE) © 2026 Bedirhan Yigit, Taha Emre Orhan, Mehmet Mete Köksal — Zeroday-Control, Grup 2
