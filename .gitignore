@@ -233,3 +233,8 @@ graphify-out/cache/
 graphify-out/.graphify_*
 graphify-out/cost.json
 graphify-out/manifest.json
+
+# zeroday_rag.py index çıktısı (yerelde üretilir)
+openwebui/cli/index/
+# rag.zip'in depo kökünde açılmış hâli
+/rag/

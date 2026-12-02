@@ -2,7 +2,7 @@
 
 TYPES = {
     "sql_injection": ("SQL Injection", "CWE-89", "Yüksek", "Sorgu metnini sabit tutun ve sürücünün bağlı parametrelerini kullanın."),
-    "command_injection": ("Command Injection", "CWE-78", "Yüksek", "Kabuk yerine sabit program ve doğrulanmış argüman listesi kullanın; shell=False seçin."),
+    "command_injection": ("Command Injection", "CWE-78", "Yüksek", "Kabuk yerine sabit program ve doğrulanmış argüman listesi kullanın; shell=False seçin (liste argümanda shlex.quote gerekmez)."),
     "path_traversal": ("Path Traversal", "CWE-22", "Yüksek", "Yolu kanonikleştirin ve izinli kök içinde kaldığını doğrulayın; sembolik bağlantı/yarış koşullarını değerlendirin."),
     "code_injection": ("Code Injection", "CWE-94", "Yüksek", "Güvenilmeyen metni eval/exec ile çalıştırmayın; sınırlı bir veri ayrıştırıcısı veya izinli işlem tablosu kullanın."),
     "unsafe_deserialization": ("Güvensiz deserialization", "CWE-502", "Yüksek", "Güvenilmeyen veride nesne çalıştırabilen yükleyici yerine JSON veya güvenli veri yükleyicisi kullanın."),

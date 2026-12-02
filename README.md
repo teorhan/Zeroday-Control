@@ -1,89 +1,109 @@
-# Mini ZeroDay Detector (Zeroday Guard) — Çalıştırma
+# Zeroday Guard — Ollama + RAG ile Çevrimdışı Python Güvenlik İncelemesi
 
-Python dosyalarını yerel yapay zekâ ile inceleyen güvenlik analizi uygulaması.
+Python kodunu **çalıştırmadan** inceleyen, CPU'da çalışan yerel bir güvenlik asistanı. Üç parçadan oluşur:
+`qwen2.5:3b` dil modeli (Ollama), OWASP/CWE tabanlı bir RAG bilgi tabanı (`nomic-embed-text` ile gömülür)
+ve kodu `ast.parse` ile tarayıp satır, CWE ve OWASP olgularını modele veren bir AST ön analizi.
 
-> **Ders teslimi (Ollama + Open WebUI + RAG):** kurulum talimatı [openwebui/INSTALL.md](openwebui/INSTALL.md).
-> Model: `qwen2.5:3b` (genel amaçlı, CPU), gömme: Open WebUI varsayılanı + BM25 hybrid (ek indirme yok), bilgi tabanı: `openwebui/knowledge/` (46 belge) + filtre içi Türkçe uyumlu RAG,
-> AST ön analiz filtresi: `openwebui/functions/zeroday_ast_filter.py`. Bu README aynı motorun
-> Streamlit sürümünü anlatır.
+## Grup bilgileri
 
-## Gerekenler
+| | |
+| --- | --- |
+| Ders | Secure Coding — Gazi Üniversitesi, 2026–2027 Güz |
+| Grup No | Grup 2 |
+| Lisans | [MIT](LICENSE) |
 
-- Python 3.11 veya üzeri
-- Kurulu ve açık Ollama uygulaması
-- Ollama'da önceden kurulmuş `qwen2.5:3b` modeli (`ollama pull qwen2.5:3b`)
+| Ad Soyad | Öğrenci No |
+| --- | --- | 
+| Bedirhan Yigit | 22118080025 |
+| Taha Emre Orhan | 22118080051 |
+| Mehmet Mete Köksal | 24118080026  | 
 
-Uygulama model indirmez. Farklı bir yerel model için `OLLAMA_MODEL` ortam değişkenini kullan.
+## Teslim
 
-## 1. Projeyi aç
+| Dosya | İçerik |
+| --- | --- |
+| **[rag.zip](rag.zip)** | RAG teslim paketi: 46 belgelik bilgi tabanı, RAG uygulaması (`zeroday_rag.py`), Open WebUI filtresi ve model tanımı, soru setleri, örnekler |
+| **[openwebui/TUTORIAL.md](openwebui/TUTORIAL.md)** | Zip içindeki rehber: Ollama ve Ubuntu WSL'de RAG'ın nasıl gömüleceği ve çalıştırılacağı (how to implement), gerçek örnek çıktılar, Open WebUI kurulumu |
 
-VS Code'da proje klasörünü aç. **Terminal → New Terminal** seç.
-Komutları `app.py` dosyasının bulunduğu klasörde çalıştır.
+Gereken modeller: `qwen2.5:3b` (1.9 GB) ve `nomic-embed-text` (274 MB). Kod-özel (coder) veya büyük model
+kullanılmaz; GPU gerekmez.
 
-## 2. İlk kurulum
+## Hızlı başlangıç (Ubuntu / WSL)
 
-**Bu bilgisayarda `.venv` hazırsa bu adımı atla.** Başka bir bilgisayarda
-ilk kez çalıştırıyorsan:
-
-```powershell
-python --version
+```bash
+ollama pull qwen2.5:3b && ollama pull nomic-embed-text
+unzip rag.zip && cd rag
+python3 zeroday_rag.py index                                   # bilgi tabanını Ollama ile göm
+python3 zeroday_rag.py ask "pickle.loads neden tehlikelidir?"  # RAG ile soru-cevap
+python3 zeroday_rag.py review examples/sql_injection.py        # AST + RAG ile kod incelemesi
 ```
 
-Sürüm 3.11 veya üzeri olmalı. Ardından:
+Open WebUI (Docker) kurulumu için: [TUTORIAL.md › 6](openwebui/TUTORIAL.md#6-aynı-ragı-open-webuide-kullanma-docker).
+
+## Nasıl çalışır?
+
+```
+ soru ──► eş anlamlı genişletme ──► nomic-embed-text (Ollama) ──► kosinüs ─┐
+     └──► Türkçe BM25 ──────────────────────────────────────────────────────┴► ağırlıklı RRF ──► ilk 3 bölüm ─┐
+ kod  ──► ast.parse (çalıştırılmaz) ──► 17 kategori aday ──► CWE kartı + LLM01 / gizli değer kontrolü ───────┤
+                                                                                                           ▼
+                                                    qwen2.5:3b (CPU) ──► Risk / Güvenli / Belirsiz + düzeltme + kaynak
+```
+
+Ayrıntılı akış şemaları: [docs/mimari-akis.md](docs/mimari-akis.md). Etkileşimli bağımlılık grafiği:
+[graphify-out/graph.html](graphify-out/graph.html).
+
+## Sonuçlar
+
+| Ölçüm | Sonuç |
+| --- | --- |
+| RAG geri getirme, hybrid (holdout: ayarda kullanılmayan 20 soru) | hit@1 0.75 · hit@3 0.95 · hit@5 1.0 |
+| Kod tarama (Streamlit, 40 dosyalık koleksiyon) | 20 açığın 17'si doğru tür ve satırla; güvenli dosyalarda destekli yanlış alarm %0 |
+| OWASP LLM Top 10 önlemleri | LLM01 prompt injection tespiti, LLM02 gizli değer maskeleme, LLM03 model digest, LLM05 düz metin çıktı, LLM10 süre/çağrı bütçesi |
+
+Ayrıntılar: [evaluation_results/README.md](evaluation_results/README.md) ve [projebilgisi.md](projebilgisi.md).
+
+## Depo yapısı
+
+| Yol | Açıklama |
+| --- | --- |
+| `openwebui/knowledge/` | RAG bilgi tabanı (OWASP Top 10, OWASP LLM Top 10 2025, CWE kartları, cheat sheet'ler) |
+| `openwebui/cli/zeroday_rag.py` | Bağımsız RAG uygulaması (yalnız Python standart kütüphanesi) |
+| `openwebui/functions/zeroday_ast_filter.py` | Open WebUI filtresi (üretilir: `build_openwebui.py`) |
+| `openwebui/model/` | Open WebUI model tanımı ve sistem talimatı |
+| `taxonomy.py`, `risk_candidates.py`, `source_context.py`, `grounding.py`, `knowledge_retrieval.py` | AST motoru ve geri getirme (filtre ile CLI'nin ortak kaynağı) |
+| `app.py`, `pipeline.py`, `analyzer.py`, `verifier.py` | Streamlit iki ajanlı tarayıcı |
+| `build_openwebui.py`, `build_rag_zip.py` | Teslim dosyalarını kaynaktan üretir |
+| `rag_eval.py`, `owui_e2e.py`, `evaluate.py` | Ölçüm araçları |
+| `tests/` | Birim testleri (model gerektirmez) |
+
+## Ek: Streamlit sürümü
+
+Aynı motorun iki ajanlı (Analyzer → Verifier) dosya yükleme arayüzü. Python 3.11 veya üzeri gerekir.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py          # http://127.0.0.1:8501
 ```
 
-Paketlerin ilk kurulumu internet gerektirebilir. Model ve bağımlılıklar kurulduktan
-sonra analiz internet olmadan çalışır.
-
-## 3. Uygulamayı başlat
-
-Ollama'yı aç ve terminalde çalıştır:
-
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
-
-Tarayıcıda [http://127.0.0.1:8501](http://127.0.0.1:8501) adresini aç.
-
-## 4. Analiz yap
-
-1. Uygulamaya bir `.py` dosyası yükle.
-2. **Analiz Et** düğmesine bas ve işlemin tamamlanmasını bekle.
-3. Bulguları ve doğrulama durumlarını incele; istersen JSON/TXT raporunu indir.
-
-Denemek için `tests/safe_example.py`, `tests/sql_injection_example.py` veya
-`tests/command_injection_example.py` dosyasını yükleyebilirsin.
-**Örnek dosyaları doğrudan çalıştırma; sadece uygulamaya yükle.**
-
-Sonuçlar olası riskleri gösterir. “Yetersiz kanıt” kesin tespit değildir;
-bulgu çıkmaması da kodun tamamen güvenli olduğunu garanti etmez.
-
-## Durdurma ve sık karşılaşılan sorunlar
-
-- **Durdurmak için:** Uygulamanın çalıştığı terminalde **Ctrl+C** kullan.
-- **Ollama bağlantı hatası:** Ollama'nın açık ve modelin kurulu olduğunu kontrol et.
-- **Port kullanımda:** Açık uygulamayı kullan veya farklı portla başlat:
-
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8502
-```
-
-Bu durumda adres [http://127.0.0.1:8502](http://127.0.0.1:8502) olur.
+Bir `.py` dosyası yükleyip **Analiz Et**'e basın. Örnek olarak `tests/sql_injection_example.py`
+kullanılabilir. **Örnek dosyaları doğrudan çalıştırmayın, yalnız uygulamaya yükleyin.**
+"Yetersiz kanıt" kesin tespit değildir. Bulgu çıkmaması da kodun güvenli olduğunu garanti etmez.
 
 ## Geliştirici komutları
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"   # model gerektirmez
 .\.venv\Scripts\python.exe build_openwebui.py                              # filtre + model JSON'u yeniden üret
-.\.venv\Scripts\python.exe rag_eval.py --modes bm25                        # RAG geri getirme ölçümü
-.\.venv\Scripts\python.exe webui_smoke.py                                  # Open WebUI akışını gerçek modelle dene
+.\.venv\Scripts\python.exe build_rag_zip.py                                # rag.zip'i yeniden üret
+.\.venv\Scripts\python.exe openwebui\cli\zeroday_rag.py eval               # RAG geri getirme ölçümü
 ```
 
-`taxonomy.py`, `source_context.py`, `risk_candidates.py` veya `openwebui/src/filter_body.py` değişirse
-`build_openwebui.py` çalıştırılmalıdır; testler üretilmiş dosyanın güncel olmadığını yakalar.
+`taxonomy.py`, `grounding.py`, `source_context.py`, `risk_candidates.py`, `knowledge_retrieval.py`,
+`openwebui/src/filter_body.py` veya bilgi tabanı değişirse önce `build_openwebui.py`, sonra
+`build_rag_zip.py` çalıştırılmalıdır. Testler güncel olmayan dosyaları yakalar.
 
-Projenin yapısı, test sonuçları ve teknik ayrıntılar: [projebilgisi.md](projebilgisi.md).
+## Lisans
+
+[MIT](LICENSE) © 2026 Bedirhan Yigit, Taha Emre Orhan, Mehmet Mete Köksal — Zeroday-Control, Grup 2

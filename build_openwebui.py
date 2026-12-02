@@ -25,9 +25,9 @@ FILTER_OUTPUT = WEBUI / "functions" / "zeroday_ast_filter.py"
 MODEL_OUTPUT = WEBUI / "model" / "zeroday-guard.json"
 FILTER_ID = "zeroday_ast_filter"
 MODEL_ID = "zeroday-guard"
-MODULES = ["taxonomy.py", "source_context.py", "risk_candidates.py", "knowledge_retrieval.py"]
+MODULES = ["taxonomy.py", "grounding.py", "source_context.py", "risk_candidates.py", "knowledge_retrieval.py"]
 KNOWLEDGE = WEBUI / "knowledge"
-PROJECT_IMPORT = re.compile(r"^(?:from (?:config|ollama_client|source_context|taxonomy|risk_candidates|consistency|knowledge_retrieval)"
+PROJECT_IMPORT = re.compile(r"^(?:from (?:config|ollama_client|source_context|taxonomy|grounding|risk_candidates|consistency|knowledge_retrieval)"
                             r" import .*|import config)\n", re.M)
 
 HEADER = f'''"""
@@ -105,8 +105,8 @@ def build_model():
             "toolIds": [],
             "knowledge": [],
         },
-        # CPU için: 8K bağlam = sistem + RAG parçaları + kod + AST olguları; düşük sıcaklık tutarlılık sağlar.
-        "params": {"system": system, "temperature": 0.1, "top_p": 0.9, "num_ctx": 8192,
+        # CPU için: 8K bağlam = sistem + RAG parçaları + kod + AST olguları; sıcaklık 0 + sabit tohum tekrarlanabilirlik sağlar.
+        "params": {"system": system, "temperature": 0, "seed": 42, "top_p": 0.9, "num_ctx": 8192,
                    "num_predict": 1536, "repeat_penalty": 1.1},
         "access_control": None,
         "is_active": True,

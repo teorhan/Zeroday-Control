@@ -8,9 +8,10 @@ iki ayrı sistem talimatıyla Security Analyzer ve Security Verifier görevlerin
 üstlenir. Bu proje yeni bir zero-day açığını keşfetmeyi veya bütün açıkları
 bulmayı garanti etmez.
 
-Ders teslimi Ollama + Open WebUI üzerinden yapılır: `qwen2.5:3b` modeli, `openwebui/knowledge/`
-RAG bilgi tabanı ve aynı AST motorundan üretilen Open WebUI filtresi. Kurulum:
-[openwebui/INSTALL.md](openwebui/INSTALL.md). Bu belge motorun ve Streamlit sürümünün ayrıntılarını anlatır.
+Ders teslimi `rag.zip` ve içindeki rehberdir: `qwen2.5:3b` modeli, `nomic-embed-text` ile Ollama'da gömülen
+`openwebui/knowledge/` RAG bilgi tabanı, bağımsız RAG uygulaması (`zeroday_rag.py`) ve aynı AST motorundan
+üretilen Open WebUI filtresi. Rehber: [openwebui/TUTORIAL.md](openwebui/TUTORIAL.md). Bu belge motorun ve
+Streamlit sürümünün ayrıntılarını anlatır.
 
 ## Teknolojiler ve gereksinimler
 
@@ -273,8 +274,11 @@ Remove-Item Env:OLLAMA_MODEL -ErrorAction SilentlyContinue
 | `knowledge_retrieval.py` | Filtre içi RAG: bölüm bazlı, Türkçe uyumlu BM25, eş anlamlılar, kategori → CWE kartı |
 | `rag_eval.py` | Bilgi tabanının geri getirme ölçümü (filter / BM25 / dense / hybrid, hit@k, MRR) |
 | `webui_smoke.py` | Open WebUI akışını (filtre + RAG + sistem talimatı) Docker olmadan gerçek yerel modelle deneme |
-| `owui_e2e.py` | Çalışan bir Open WebUI'ye INSTALL adımlarını API ile uygulayıp gerçek geri getirme ve sohbeti ölçme |
-| `openwebui/` | Teslim paketi: INSTALL.md, bilgi tabanı, filtre, model tanımı, RAG soru seti |
+| `owui_e2e.py` | Çalışan bir Open WebUI'ye TUTORIAL adımlarını API ile uygulayıp gerçek geri getirme ve sohbeti ölçme |
+| `openwebui/` | Teslim paketi kaynağı: TUTORIAL.md, bilgi tabanı, filtre, model tanımı, RAG soru seti, örnekler |
+| `openwebui/cli/zeroday_rag.py` | Bağımsız RAG uygulaması: Ollama ile gömme (nomic-embed-text), hybrid arama, soru-cevap, kod incelemesi, ölçüm |
+| `build_rag_zip.py` | Teslim dosyası `rag.zip`'i kaynaklardan aynı içerikle üretir (`--check` ile denetler) |
+| `LICENSE` | MIT lisansı |
 | `tests/` | Statik örnekler ve sahte yanıtlı otomatik testler |
 
 Dört kişi arayüz/rapor, analiz ajanı, doğrulama/akış ve bağlantı/testler
@@ -382,10 +386,27 @@ adımlarını kullanın. Etiketleri bilinmeyen dosyada oran hesaplanamaz. Yerel 
 harici Python benchmark'ı aynı manifest biçimi ve `--root` ile kullanılabilir;
 otomatik indirme veya harici koleksiyona özel dönüştürücü eklenmedi.
 
-### Son sürüm — v7 Open WebUI teslimi ve OWASP sertleştirme (1 Aralık 2026)
+### Son sürüm — v7.1 rag.zip teslim paketi (2 Aralık 2026)
+
+- Hocanın şartı: `rag.zip` + Ollama / Ubuntu WSL'de RAG'ın nasıl gömüleceğini anlatan, örnek çalıştırmalı bir
+  rehber; GitHub üzerinden tek link; README'de grup no, üyeler ve MIT lisansı.
+- `rag.zip` (`build_rag_zip.py` ile üretilir, test içerik senkronunu denetler): bilgi tabanı, `zeroday_rag.py`,
+  filtre, model tanımı, soru setleri, örnekler ve [TUTORIAL.md](openwebui/TUTORIAL.md).
+- `zeroday_rag.py`: yalnız Python standart kütüphanesi; Ollama `nomic-embed-text` ile gömme, eş anlamlı sorgu
+  genişletme, Türkçe BM25 ile ağırlıklı RRF hybrid, `qwen2.5:3b` ile soru-cevap ve kod incelemesi, `eval`.
+  Holdout'ta hit@3 **0.95**. Ubuntu 24.04 (Python 3.12) ve Python 3.9 container'larında uçtan uca çalıştırıldı.
+- Open WebUI gömmesi de Ollama + `nomic-embed-text`'e geçti; gerçek Open WebUI 0.13.5 ölçümü:
+  [owui-e2e-v7-nomic.md](evaluation_results/owui-e2e-v7-nomic.md).
+- **149 otomatik test geçti** (20 yeni: zip senkronu, CLI adres güvenliği, hybrid sıralama, filtre regresyonları).
+- Düzeltilen hata: ayrıştırılamayan kodda filtre `build_fact_block` 2 değer döndürüp `inlet`'i çökertiyordu.
+- Yanıt kalitesi: iki kipli talimat sadeleşti, bağlam sorudan önce verilir, güvenli korumalar AST ön
+  değerlendirmesiyle işaretlenir, LLM01 uyarısı durum satırında, sıcaklık 0 + seed 42. Ayrıntı:
+  [evaluation_results/README.md](evaluation_results/README.md).
+
+### Önceki sürüm — v7 Open WebUI teslimi ve OWASP sertleştirme (1 Aralık 2026)
 
 - **129 otomatik test geçti** (Streamlit arayüz testleri dahil, atlanan yok). Streamlit yerelde başlatıldı,
-  HTTP 200 alındı. Teslim paketi Docker'daki gerçek **Open WebUI 0.13.5** üzerinde INSTALL.md adımlarıyla
+  HTTP 200 alındı. Teslim paketi Docker'daki gerçek **Open WebUI 0.13.5** üzerinde TUTORIAL.md adımlarıyla
   (API üzerinden, `owui_e2e.py`) kuruldu; model JSON'u gerçek Import uç noktasından geçti, filtre ve bilgi
   tabanı çalıştı, üç doğrulama sohbeti doğru yanıtlandı.
 - RAG: Open WebUI'nin varsayılan gömme modeliyle Türkçe sorularda ilk 3 isabeti %71–73'te kaldı; ek indirme
@@ -395,9 +416,9 @@ otomatik indirme veya harici koleksiyona özel dönüştürücü eklenmedi.
   [evaluation_results/README.md](evaluation_results/README.md).
 - Open WebUI paketi: 46 belgelik bilgi tabanı (OWASP Top 10, OWASP LLM Top 10 2025, 16 CWE kartı,
   7 cheat sheet, SSS/yanlış alarmlar, proje belgeleri), AST + filtre içi RAG filtresi, model JSON'u, kurulum talimatı.
-  Hoca yalnız `qwen2.5:3b` indirir; gömme için Open WebUI'nin imajda gelen varsayılan modeli kullanılır.
-- Bilinen sınırlar: 3B model yanıt biçimine her zaman uymaz; ölçüm koleksiyonu geliştirme setidir,
-  holdout ve Docker içindeki gerçek Open WebUI kurulumu bu ortamda test edilmedi.
+  Bu sürümde gömme için Open WebUI'nin imajda gelen varsayılan modeli kullanılıyordu; v7.1'de Ollama +
+  `nomic-embed-text`'e geçildi.
+- Bilinen sınırlar: 3B model yanıt biçimine her zaman uymaz; ölçüm koleksiyonu geliştirme setidir.
 
 ### Önceki sürüm — v6 rapor katmanı (27 Ekim 2026)
 

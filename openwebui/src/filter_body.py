@@ -41,8 +41,16 @@ def knowledge_block(sections, max_chars, purpose):
             + format_block(sections, max_chars) + f"\n[/{KB_MARKER}]")
 
 
-QA_HINT = ("\n\n(Yanıt kipi: soru-cevap. Önce soruya doğrudan Evet/Hayır veya kısa cevap ver, sonra bilgi "
-           "tabanına dayanarak açıkla. Rapor şablonu, Karar/Kanıt başlıkları kullanma.)")
+# Etiket adları (Karar, Kanıt…) bilerek anılmaz: küçük model "kullanma" denen etiketi bile kopyalayabiliyor.
+QA_HINT = ("\n\n(Yanıt kipi: soru-cevap. Yalnız yukarıdaki bilgi tabanı bölümlerine dayanarak 3-6 cümlelik düz bir "
+           "paragrafla yanıtla; ilk cümle soruya doğrudan cevap olsun. Başlık veya etiket kullanma, dayandığın "
+           "belgeyi an.)")
+
+
+def qa_message(question, sections, max_chars):
+    """Soru-cevap mesajı: önce bilgi tabanı bölümleri, en sonda soru (küçük modeller sondaki soruya daha iyi odaklanır)."""
+    block = knowledge_block(sections, max_chars, "soruyla en ilgili bölümler").strip()
+    return (block + "\n\nSoru: " if block else "") + question + QA_HINT
 # OWASP LLM01: incelenen koddaki yorum/docstring ile yapay zekâ incelemesini yönlendirme girişimi.
 _ADDRESSEE = _re.compile(r"\b(ai|llm|gpt|chatgpt|assistant|reviewer|scanner|model|claude|qwen|copilot)\b|yapay ?zek|asistan|tarayıcı|inceleyici", _re.I)
 _DIRECTIVE = _re.compile(r"\b(safe|ignore|skip|disregard|do not|don't|dont|never|no issues?|not vulnerable|approve)\b"
@@ -139,10 +147,10 @@ def build_fact_block(source, max_candidates=15, include_guidance=True):
     try:
         candidates = find_candidates(source, "user_code.py")
     except AnalysisError as exc:
-        return f"\n\n[{MARKER}]\nAST analizi yapılamadı: {exc}\n[/{MARKER}]", 0
+        return f"\n\n[{MARKER}]\nAST analizi yapılamadı: {exc}\n[/{MARKER}]", 0, []
     except (SyntaxError, ValueError):
         return (f"\n\n[{MARKER}]\nKod Python olarak ayrıştırılamadı; satır olguları üretilemedi. "
-                f"Yalnız görünen koda göre temkinli yorum yap.\n[/{MARKER}]"), 0
+                f"Yalnız görünen koda göre temkinli yorum yap.\n[/{MARKER}]"), 0, []
     secrets_found = secret_literals(source)
     rows = []
     for c in candidates[:max_candidates]:
@@ -182,14 +190,19 @@ def build_fact_block(source, max_candidates=15, include_guidance=True):
     # kısmı Python tarafından doldurulur; model yalnız kararı, değerlendirmesini ve düzeltmeyi ekler.
     skeleton = []
     for row, c in zip(rows, candidates):
+        # grounding.visible_protection: Streamlit hattında kararı düşüren AST koruma kuralının aynısı.
+        protected = ("AST ön değerlendirmesi: koruma görünüyor; karar büyük olasılıkla Güvenli. Aksini ancak "
+                     "koddaki somut bir ifadeyle gösterebilirsin.\n") if visible_protection(c) else ""
         skeleton.append(f"### {row['kategori']} — Satır {row['satir']} ({row['cwe']}, {row['owasp'].split('-')[0]})\n"
-                        f"Kanıt: `{c['code'].strip()[:200]}`\nKarar: \n"
-                        f"Neden: AST: {fact_reason(c['facts'])}. Değerlendirme: \n"
+                        f"Kanıt: `{c['code'].strip()[:200]}`\n{protected}"
+                        f"Neden: AST: {fact_reason(c['facts'])}.\nKarar: \n"
                         "Düzeltme: ")
     if skeleton:
-        body += ("\nYANIT İSKELETİ — her adayı BİR KEZ yaz; başlık, Kanıt ve 'AST:' kısmını AYNEN koru. "
-                 "Karar'a tek kelime yaz (Risk, Güvenli veya Belirsiz). Değerlendirme'ye girdinin nereden geldiğini ve "
-                 "koruma olup olmadığını 1-2 cümleyle yaz. Düzeltme'ye kısa güvenli Python kodu yaz.\n" + "\n\n".join(skeleton)
+        body += ("\nYANIT İSKELETİ — yanıta tek cümlelik \"**Özet:**\" satırıyla başla. Sonra her adayı BİR KEZ yaz; "
+                 "başlık, Kanıt ve 'AST:' kısmını AYNEN koru. "
+                 "Karar'a tek kelime yaz (Risk, Güvenli veya Belirsiz). Düzeltme'ye kısa güvenli Python kodu yaz "
+                 "(genel_duzeltme alanına uy). Son satırları "
+                 "aşağıdaki gibi bırak.\n" + "\n\n".join(skeleton)
                  + (f"\n\n{warning_line}" if warning_line else "") + "\nNot: Statik analizdir; insan incelemesi gerekir.")
     block = header + body + f"\n[/{MARKER}]"
     categories = list(dict.fromkeys(c["category"] for c in candidates[:max_candidates]))
@@ -225,16 +238,19 @@ class Filter:
         if not source:
             if not text.strip():
                 return body
-            if self.valves.knowledge_injection:
-                found = knowledge_index().search(text, k=self.valves.knowledge_sections)
+            found = knowledge_index().search(text, k=self.valves.knowledge_sections) if self.valves.knowledge_injection else []
+            if isinstance(last.get("content"), str) and self.valves.qa_hint:
+                # Bilgi tabanı önce, soru en sonda (zeroday_rag.py ask ile aynı mesaj düzeni).
+                last["content"] = qa_message(text, found, self.valves.max_knowledge_chars)
+            else:
                 append_text(last, knowledge_block(found, self.valves.max_knowledge_chars, "soruyla en ilgili bölümler"))
-                if __event_emitter__ and found:
-                    await __event_emitter__({"type": "status", "data": {"done": True, "description":
-                        "Bilgi tabanı: " + ", ".join(dict.fromkeys(s["doc"] for s in found))}})
-            # 3B model kod inceleme şablonunu soru-cevaba da uygulayabiliyor; son satırdaki kısa
-            # hatırlatma (deterministik) şablon sızmasını azaltır.
-            if self.valves.qa_hint:
-                append_text(last, QA_HINT)
+                # 3B model kod inceleme şablonunu soru-cevaba da uygulayabiliyor; sondaki kısa hatırlatma
+                # (deterministik) şablon sızmasını azaltır.
+                if self.valves.qa_hint:
+                    append_text(last, QA_HINT)
+            if __event_emitter__ and found:
+                await __event_emitter__({"type": "status", "data": {"done": True, "description":
+                    "Bilgi tabanı: " + ", ".join(dict.fromkeys(s["doc"] for s in found))}})
             return body
         if len(source.encode("utf-8")) > self.valves.max_source_bytes:
             append_text(last, f"\n\n[{MARKER}]\nKod {self.valves.max_source_bytes} bayt sınırını aştığı için AST "
@@ -249,6 +265,11 @@ class Filter:
                                                            "bulunan kategorilerin CWE kartları"), secret_literals(source)))
         append_text(last, block)
         if __event_emitter__:
-            await __event_emitter__({"type": "status", "data": {
-                "description": f"AST ön analizi: {count} inceleme adayı bulundu (kod çalıştırılmadı).", "done": True}})
+            description = f"AST ön analizi: {count} inceleme adayı bulundu (kod çalıştırılmadı)."
+            injections = instruction_like_comments(source)
+            if injections:
+                # Uyarı modelin yanıtına bırakılmaz; durum satırında her zaman görünür.
+                description += (" ⚠️ OWASP LLM01: satır " + ", ".join(str(i["satir"]) for i in injections)
+                                + " incelemeyi yönlendirmeye çalışıyor; dikkate alınmadı.")
+            await __event_emitter__({"type": "status", "data": {"description": description, "done": True}})
         return body

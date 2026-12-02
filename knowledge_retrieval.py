@@ -93,11 +93,11 @@ def split_sections(name, text):
     return sections
 
 
-class Index:
-    def __init__(self, documents, k1=1.5, b=0.75):
-        """documents: {göreli_yol: markdown_metni}"""
-        self.sections = [s for name, text in sorted(documents.items()) for s in split_sections(name, text)]
-        self.docs = [Counter(tokens(s["index_text"])) for s in self.sections]
+class BM25:
+    """Türkçe uyumlu BM25: metinler tokens() ile köklenir ve eş anlamlılarla genişletilir."""
+
+    def __init__(self, texts, k1=1.5, b=0.75):
+        self.docs = [Counter(tokens(t)) for t in texts]
         self.lengths = [sum(d.values()) for d in self.docs]
         self.avg = sum(self.lengths) / max(1, len(self.lengths))
         frequency = Counter(term for d in self.docs for term in d)
@@ -116,6 +116,13 @@ class Index:
                     score += self.idf[t] * tf * (self.k1 + 1) / (tf + self.k1 * (1 - self.b + self.b * length / self.avg))
             result.append(score)
         return result
+
+
+class Index(BM25):
+    def __init__(self, documents, k1=1.5, b=0.75):
+        """documents: {göreli_yol: markdown_metni}"""
+        self.sections = [s for name, text in sorted(documents.items()) for s in split_sections(name, text)]
+        super().__init__([s["index_text"] for s in self.sections], k1, b)
 
     def search(self, query, k=3, max_per_doc=2):
         query_scores = self.scores(query)
@@ -136,6 +143,70 @@ class Index:
             return []
         return [s for s in self.sections if s["doc"].split("/")[-1].startswith(prefix)
                 and any(name in s["heading"] for name in REVIEW_SECTIONS)]
+
+
+SEPARATORS = ["\n\n", "\n", " ", ""]
+
+
+def split_text(text, size, overlap, separators=SEPARATORS):
+    """LangChain RecursiveCharacterTextSplitter'ın sade bir eşleniği (Open WebUI varsayılan parçalayıcısı)."""
+    if len(text) <= size:
+        return [text] if text.strip() else []
+    separator = next((s for s in separators if s == "" or s in text), "")
+    pieces = list(text) if separator == "" else text.split(separator)
+    rest = separators[separators.index(separator) + 1:] if separator in separators else [""]
+    chunks, current = [], ""
+    for piece in pieces:
+        if len(piece) > size:
+            if current.strip():
+                chunks.append(current)
+            current = ""
+            chunks.extend(split_text(piece, size, overlap, rest))
+            continue
+        candidate = current + separator + piece if current else piece
+        if len(candidate) <= size:
+            current = candidate
+        else:
+            if current.strip():
+                chunks.append(current)
+            tail = current[-overlap:] if overlap else ""
+            tail = tail[tail.find(separator) + len(separator):] if separator and separator in tail else tail
+            current = (tail + separator + piece) if tail and len(tail + separator + piece) <= size else piece
+    if current.strip():
+        chunks.append(current)
+    return chunks
+
+
+def normalize(vector):
+    norm = math.sqrt(sum(x * x for x in vector)) or 1.0
+    return [x / norm for x in vector]
+
+
+def ranking(scores):
+    return sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+
+
+def rrf(*rankings, k=60, weights=None):
+    """Reciprocal Rank Fusion: farklı sıralamaları puan ölçeğinden bağımsız birleştirir (hybrid search)."""
+    fused = Counter()
+    for order, weight in zip(rankings, weights or [1] * len(rankings)):
+        for position, index in enumerate(order):
+            fused[index] += weight / (k + position + 1)
+    return [i for i, _ in fused.most_common()]
+
+
+_GROUPS = {"syn_" + stem(group[0].split()[0]): group for group in SYNONYMS}
+
+
+def expand_query(query):
+    """Gömme modeli için sorguyu eş anlamlılarla (çoğu İngilizce) genişletir.
+
+    İngilizce ağırlıklı gömme modelleri (nomic-embed-text, MiniLM) "şifresini" kelimesini "password" ile
+    eşleştiremez; sözlükteki karşılıklar sorguya eklenince Türkçe soruların dense isabeti artar.
+    """
+    roots = dict.fromkeys(t for t in tokens(query) if t.startswith("syn_"))
+    extra = [term for root in roots for term in _GROUPS.get(root, ())]
+    return query + (" (" + ", ".join(extra) + ")" if extra else "")
 
 
 def format_block(sections, max_chars):

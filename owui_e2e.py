@@ -1,9 +1,9 @@
 """Çalışan bir Open WebUI'ye Zeroday Guard'ı API ile kurar ve gerçek ortamda ölçer.
 
-INSTALL.md'deki elle yapılan adımların otomatik karşılığıdır (yalnız test/ölçüm içindir):
+TUTORIAL.md'deki elle yapılan adımların otomatik karşılığıdır (yalnız test/ölçüm içindir):
   1. RAG ayarları (hybrid search, chunk 1000/100, top-k 5)   2. Bilgi tabanı (48 belge)
   3. Zeroday AST filtresi                                     4. Zeroday Guard modeli
-  5. Open WebUI'nin kendi geri getirme API'siyle hit@k ölçümü   6. INSTALL doğrulama soruları (gerçek sohbet)
+  5. Open WebUI'nin kendi geri getirme API'siyle hit@k ölçümü   6. TUTORIAL doğrulama soruları (gerçek sohbet)
 
 Kullanım: python owui_e2e.py --url http://127.0.0.1:3000 --token-file token.txt --output evaluation_results/owui-e2e.md
 Yalnız localhost/127.0.0.1 adreslerine bağlanır.
@@ -121,7 +121,7 @@ def install_model(client, kb):
     models = json.loads(build_openwebui.MODEL_OUTPUT.read_text(encoding="utf-8"))
     client.call("POST", "/api/v1/models/import", {"models": models})
     model = client.call("GET", f"/api/v1/models/model?id={models[0]['id']}")
-    # INSTALL.md 6. adım: bilgi tabanı kimliği kuruluma özgü olduğu için içe aktarmadan sonra bağlanır.
+    # TUTORIAL.md 6. adım: bilgi tabanı kimliği kuruluma özgü olduğu için içe aktarmadan sonra bağlanır.
     model["meta"]["knowledge"] = [{"id": kb["id"], "name": kb["name"], "type": "collection"}]
     client.call("POST", f"/api/v1/models/model/update?id={model['id']}", {k: model[k] for k in
                 ("id", "base_model_id", "name", "meta", "params") if k in model})
@@ -197,8 +197,10 @@ def main():
     parser.add_argument("--questions", default=str(QUESTIONS))
     parser.add_argument("--output")
     parser.add_argument("--skip-chat", action="store_true")
-    parser.add_argument("--embed-engine", default="", help="'' = Open WebUI varsayılanı (SentenceTransformers), 'ollama'")
-    parser.add_argument("--embed-model", default="sentence-transformers/all-MiniLM-L6-v2")
+    # TUTORIAL.md 5. bölüm: gömme Ollama + nomic-embed-text. MiniLM ölçümü için: --embed-engine "" --embed-model
+    # sentence-transformers/all-MiniLM-L6-v2
+    parser.add_argument("--embed-engine", default="ollama", help="'ollama' veya '' (Open WebUI varsayılanı, SentenceTransformers)")
+    parser.add_argument("--embed-model", default="nomic-embed-text")
     parser.add_argument("--ollama-url", default="http://host.docker.internal:11434")
     args = parser.parse_args()
     client = Client(args.url, Path(args.token_file).read_text(encoding="utf-8").strip())
@@ -207,7 +209,7 @@ def main():
     embedding = configure_embedding(client, args.embed_engine, args.embed_model, args.ollama_url)
     print("Gömme:", embedding)
     rag = configure_rag(client); rag["embedding"] = embedding; print("RAG ayarları:", rag)
-    set_query_template(client, "")  # INSTALL.md: sorgu üretimi varsayılan kalır, hoca ek ayar yapmaz
+    set_query_template(client, "")  # TUTORIAL.md: sorgu üretimi varsayılan kalır, hoca ek ayar yapmaz
     kb, names, failed = build_knowledge(client); print(f"Bilgi tabanı: {len(names)} belge yüklendi, {len(failed)} hata", failed[:3])
     function = install_filter(client); print("Filtre:", function["id"], "aktif" if function.get("is_active") else "PASİF")
     model = install_model(client, kb); print("Model:", model["id"], "→", model["base_model_id"])

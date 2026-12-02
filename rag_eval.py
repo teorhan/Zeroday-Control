@@ -21,41 +21,12 @@ import re
 import sys
 
 import knowledge_retrieval
+from knowledge_retrieval import normalize, ranking, rrf, split_text
 from ollama_client import AnalysisError, request_json
 
 ROOT = Path(__file__).resolve().parent
 KNOWLEDGE = ROOT / "openwebui" / "knowledge"
 QUESTIONS = ROOT / "openwebui" / "rag_eval" / "questions.json"
-SEPARATORS = ["\n\n", "\n", " ", ""]
-
-
-def split_text(text, size, overlap, separators=SEPARATORS):
-    """LangChain RecursiveCharacterTextSplitter'ın sade bir eşleniği (Open WebUI varsayılanı)."""
-    if len(text) <= size:
-        return [text] if text.strip() else []
-    separator = next((s for s in separators if s == "" or s in text), "")
-    pieces = list(text) if separator == "" else text.split(separator)
-    rest = separators[separators.index(separator) + 1:] if separator in separators else [""]
-    chunks, current = [], ""
-    for piece in pieces:
-        if len(piece) > size:
-            if current.strip():
-                chunks.append(current)
-            current = ""
-            chunks.extend(split_text(piece, size, overlap, rest))
-            continue
-        candidate = current + separator + piece if current else piece
-        if len(candidate) <= size:
-            current = candidate
-        else:
-            if current.strip():
-                chunks.append(current)
-            tail = current[-overlap:] if overlap else ""
-            tail = tail[tail.find(separator) + len(separator):] if separator and separator in tail else tail
-            current = (tail + separator + piece) if tail and len(tail + separator + piece) <= size else piece
-    if current.strip():
-        chunks.append(current)
-    return chunks
 
 
 def load_chunks(size, overlap):
@@ -103,23 +74,6 @@ def embed(texts, model, batch=16):
             raise AnalysisError("Ollama gömme yanıtı geçersiz. Model bir embedding modeli mi?")
         vectors.extend(result["embeddings"])
     return [normalize(v) for v in vectors]
-
-
-def normalize(vector):
-    norm = math.sqrt(sum(x * x for x in vector)) or 1.0
-    return [x / norm for x in vector]
-
-
-def ranking(scores):
-    return sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
-
-
-def rrf(*rankings, k=60):
-    fused = Counter()
-    for order in rankings:
-        for position, index in enumerate(order):
-            fused[index] += 1 / (k + position + 1)
-    return [i for i, _ in fused.most_common()]
 
 
 def doc_rank(order, chunks, expected):
