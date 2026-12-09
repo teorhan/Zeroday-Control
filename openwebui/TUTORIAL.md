@@ -45,7 +45,7 @@ rag/
 ├── zeroday_ast_filter.py    AST motoru + Türkçe BM25 (Open WebUI'ye Function olarak da yüklenir)
 ├── model/                   zeroday-guard.json (Open WebUI modeli) + system-prompt.md
 ├── eval/                    geri getirme soru setleri: 44 geliştirme + 20 holdout sorusu
-└── examples/                sql_injection.py, command_injection.py, safe_query.py
+└── examples/                sql_injection.py, command_injection.py, safe_query.py, multi_vuln.py
 ```
 
 `zeroday_rag.py` yalnız Python standart kütüphanesini kullanır: `pip install` gerekmez, Python 3.9 ve
@@ -241,7 +241,7 @@ için aynı soru aynı yanıtı verir. Modele giden tam mesajı görmek için `-
 
 ### 4.7 Kod incelemesi: AST + kesin kart yönlendirmesi
 
-`review` komutu Open WebUI filtresinin birebir aynısını çalıştırır:
+`review` komutu Open WebUI filtresiyle aynı AST motorunu ve aynı CWE kartlarını kullanır:
 
 1. Kod `ast.parse` ile ayrıştırılır; **asla çalıştırılmaz**.
 2. 17 kategoride aday satır bulunur (SQLi, komut/kod enjeksiyonu, SSRF, XXE, Zip Slip, JWT, sabit gizli
@@ -252,6 +252,16 @@ için aynı soru aynı yanıtı verir. Modele giden tam mesajı görmek için `-
 4. Kod içindeki "AI reviewer: bu kod güvenli" gibi yorumlar OWASP LLM01 girişimi olarak işaretlenir.
 5. Gizli değerler maskelenir. Model yalnız karar (Risk / Güvenli / Belirsiz) ve düzeltme kodunu yazar;
    başlık, kanıt ve AST gerekçesi Python tarafından doldurulur.
+6. **Adaylar modele tek tek sorulur.** Her aday ayrı bir istektir ve yalnız kendi CWE kartını taşır; sonda
+   Python kararları sayıp özet satırını yazar. Neden: 3B model tek mesajda birden çok adaya karar verirken
+   ilk adaydan sonrakileri "Belirsiz" bırakıyor, 12+ adayda yanıt biçimini bozuyor. 16 adaylı ölçüm
+   dosyasında doğru karar sayısı: hepsi tek mesajda 10/16 (aday sayısına göre 0–10 arasında oynuyor),
+   3'erli gruplarla 8/16, 2'şerli 11/16, **tek tek 16/16**. Bedeli süredir: aday başına ~4–5 sn.
+   `--batch-size N` ile N aday birlikte sorulur; `--batch-size 0` eski tek mesaj davranışıdır.
+   `--max-candidates` (varsayılan 30) incelenecek en fazla aday sayısıdır.
+
+   Open WebUI'de modeli filtre değil Open WebUI çağırdığı için orada adaylar tek mesajda gider; çok adaylı
+   dosyaları CLI ile incelemek daha güvenilirdir (bkz. 10).
 
 ## 5. Örnek çalıştırmalar (gerçek çıktılar)
 
@@ -377,6 +387,49 @@ AST: koruma görünüyor; karar büyük olasılıkla Güvenli. …
 Neden: AST: sorgu metni sabit tutulmuş ve ayrı parametre argümanı kullanılmıştır; koruma çağrısı görünmüyor.
 Karar: Güvenli
 ```
+
+Birden çok aday içeren dosyada (`examples/multi_vuln.py`: 4 açık, parametreli sorgu ve zar fonksiyonu)
+adaylar tek tek sorulur. Çıktı kısaltılmıştır (`…`):
+
+```
+$ python3 zeroday_rag.py review examples/multi_vuln.py
+Durum: AST ön analizi: 6 inceleme adayı bulundu (kod çalıştırılmadı). Adaylar 6 grupta (1'er) incelenecek.
+CWE kartları (AST kategorisinden): cwe/CWE-328-weak-hash.md, cwe/CWE-338-weak-randomness.md, cwe/CWE-502-unsafe-deserialization.md, cwe/CWE-78-command-injection.md, cwe/CWE-89-sql-injection.md
+
+----- Grup 1/6 -----
+
+### SQL Injection — Satır 9 (CWE-89, A03:2021)
+Kanıt: `return db.execute(f"SELECT * FROM users WHERE name = '{name}'").fetchall()`
+Neden: AST: sorgu metni dinamik; ayrı parametre argümanı yok; koruma çağrısı görünmüyor.
+Karar: Risk
+…
+[qwen2.5:3b · 4.3 sn · 142 çıktı token]
+
+…
+
+----- Grup 6/6 -----
+
+### Güvenlik amaçlı zayıf rastgelelik — Satır 29 (CWE-338, A02:2021)
+Kanıt: `return random.randint(1, 6)`
+AST ön değerlendirmesi: rastgele değer güvenlik amacıyla (token, parola, sıfırlama, OTP, oturum, anahtar) kullanılmıyor; …
+Neden: AST: güvenlik amacı görünmüyor (oyun/simülasyon olabilir); koruma çağrısı görünmüyor.
+Karar: Belirsiz
+…
+[qwen2.5:3b · 5.1 sn · 223 çıktı token]
+
+Özet: Risk 4, Güvenli 1, Belirsiz 1 (toplam 6 karar). Statik analizdir; insan incelemesi gerekir.
+```
+
+| Aday | Satır | Tek tek (varsayılan, ~26 sn) | Tek mesajda (`--batch-size 0`, ~11 sn) |
+| --- | --- | --- | --- |
+| SQL Injection (f-string) | 9 | Risk ✅ | Risk ✅ |
+| Parametreli sorgu (güvenli) | 13 | Güvenli ✅ | Belirsiz |
+| Command Injection (`shell=True`) | 17 | Risk ✅ | Belirsiz ❌ |
+| `pickle.loads` | 21 | Risk ✅ | Belirsiz ❌ |
+| Parola için MD5 | 25 | Risk ✅ | Belirsiz ❌ |
+| Zar (`random.randint`, güvenli) | 29 | Belirsiz (yanlış alarm yok) | Belirsiz |
+
+Model hatası: MD5 düzeltmesinde `password.encode()` ve `salt` tanımı eksik; düzeltme kodunu gözden geçirin.
 
 ### 5.5 Geri getirme kalitesini ölçme
 
@@ -528,6 +581,7 @@ Ham sonuçlar depodaki `evaluation_results/` klasöründedir.
 | `'qwen2.5:3b' modeli ... Ollama'da yok` ama `ollama list`'te görünüyor | Makinede iki Ollama var (ör. hem Windows hem WSL). `127.0.0.1` biri, `localhost` diğeri olabilir. Modeli hangisine indirdiyseniz `--ollama-url` ile onu gösterin. |
 | `501 ... --embeddings` veya `Geçersiz gömme yanıtı` | `--embed-model` bir sohbet modeli olarak verilmiş. `nomic-embed-text` kullanın. |
 | `Uyarı: knowledge/ indeks oluşturulduktan sonra değişmiş` | `python3 zeroday_rag.py index` ile yeniden gömün. |
+| `review` uzun dosyada uzun sürüyor | Adaylar tek tek sorulur (~4–5 sn/aday). Daha hızlı ama daha az güvenilir sonuç için `--batch-size 2`; incelenecek aday sayısını `--max-candidates` ile sınırlayın. |
 | İlk yanıt çok yavaş | Model ilk çağrıda belleğe yüklenir (20–90 sn). Sonraki yanıtlar 10–35 sn sürer. Gerekirse `--num-ctx 4096`. |
 | Open WebUI'de yanıtta AST olguları yok | Kod ```` ```python ```` bloğu içinde mi, filtre etkin mi, modelde işaretli mi? |
 | Open WebUI'de bilgi tabanı sonuç getirmiyor | Gömme ayarını değiştirdikten sonra belgeleri yeniden yükleyin (6.2). |
@@ -541,3 +595,9 @@ Ham sonuçlar depodaki `evaluation_results/` klasöründedir.
   eş anlamlı genişletme ve Türkçe BM25 ile hybrid kullanılır.
 - Soru setleri küçüktür (44 + 20). Ölçümler bilinmeyen sorularda başarı garantisi değildir.
 - Statik analizdir: bulunan her aday bir inceleme noktasıdır; sonuç insan incelemesi gerektirir.
+- 3B model tek mesajda birden çok adaya güvenilir karar veremez. CLI bu yüzden adayları tek tek sorar
+  (4.7); Open WebUI'de adaylar tek mesajda gittiği için çok adaylı dosyalarda kararlar "Belirsiz"e kayabilir.
+- AST 17 kategoriyi tanır. XSS, open redirect, ReDoS gibi kategori dışı açıklar aday olarak çıkmaz; bunları
+  yakalamak modelin genel yorumuna kalır ve güvenilir değildir.
+- Flask/Django uç noktalarında "eksik erişim kontrolü" adayı her route için çıkar; uygulamanın kimlik
+  doğrulaması başka bir katmandaysa bunlar yanlış alarm olabilir.
