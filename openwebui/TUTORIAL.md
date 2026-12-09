@@ -256,7 +256,8 @@ için aynı soru aynı yanıtı verir. Modele giden tam mesajı görmek için `-
    Python kararları sayıp özet satırını yazar. Neden: 3B model tek mesajda birden çok adaya karar verirken
    ilk adaydan sonrakileri "Belirsiz" bırakıyor, 12+ adayda yanıt biçimini bozuyor. 16 adaylı ölçüm
    dosyasında doğru karar sayısı: hepsi tek mesajda 10/16 (aday sayısına göre 0–10 arasında oynuyor),
-   3'erli gruplarla 8/16, 2'şerli 11/16, **tek tek 16/16**. Bedeli süredir: aday başına ~4–5 sn.
+   3'erli gruplarla 8/16, 2'şerli 11/16, **tek tek 16/16**. Bedeli süredir: aday başına ~4–5 sn (ölçüm makinesinde); daha yavaş
+   bir CPU'da aday başına 15–35 sn sürebilir.
    `--batch-size N` ile N aday birlikte sorulur; `--batch-size 0` eski tek mesaj davranışıdır.
    `--max-candidates` (varsayılan 30) incelenecek en fazla aday sayısıdır.
 
@@ -431,6 +432,11 @@ Karar: Belirsiz
 
 Model hatası: MD5 düzeltmesinde `password.encode()` ve `salt` tanımı eksik; düzeltme kodunu gözden geçirin.
 
+Süreler ölçüm makinesine aittir. İkinci bir makinede (CPU) aynı dosya aday başına 17–33 sn, toplam ~2,5 dk
+sürdü. 4 açığın dördü yine Risk çıktı. Satır 13'teki güvenli sorgu ise bir çalıştırmada Güvenli, diğerinde
+Belirsiz oldu. Sıcaklık 0 ve sabit tohuma rağmen Ollama'nın ilk çağrısı ara sıra farklı karar verebiliyor;
+iki sonuç da yanlış alarm değildir.
+
 ### 5.5 Geri getirme kalitesini ölçme
 
 ```
@@ -581,7 +587,7 @@ Ham sonuçlar depodaki `evaluation_results/` klasöründedir.
 | `'qwen2.5:3b' modeli ... Ollama'da yok` ama `ollama list`'te görünüyor | Makinede iki Ollama var (ör. hem Windows hem WSL). `127.0.0.1` biri, `localhost` diğeri olabilir. Modeli hangisine indirdiyseniz `--ollama-url` ile onu gösterin. |
 | `501 ... --embeddings` veya `Geçersiz gömme yanıtı` | `--embed-model` bir sohbet modeli olarak verilmiş. `nomic-embed-text` kullanın. |
 | `Uyarı: knowledge/ indeks oluşturulduktan sonra değişmiş` | `python3 zeroday_rag.py index` ile yeniden gömün. |
-| `review` uzun dosyada uzun sürüyor | Adaylar tek tek sorulur (~4–5 sn/aday). Daha hızlı ama daha az güvenilir sonuç için `--batch-size 2`; incelenecek aday sayısını `--max-candidates` ile sınırlayın. |
+| `review` uzun dosyada uzun sürüyor | Adaylar tek tek sorulur (CPU'ya göre ~4–35 sn/aday). Daha hızlı ama daha az güvenilir sonuç için `--batch-size 2`; incelenecek aday sayısını `--max-candidates` ile sınırlayın. |
 | İlk yanıt çok yavaş | Model ilk çağrıda belleğe yüklenir (20–90 sn). Sonraki yanıtlar 10–35 sn sürer. Gerekirse `--num-ctx 4096`. |
 | Open WebUI'de yanıtta AST olguları yok | Kod ```` ```python ```` bloğu içinde mi, filtre etkin mi, modelde işaretli mi? |
 | Open WebUI'de bilgi tabanı sonuç getirmiyor | Gömme ayarını değiştirdikten sonra belgeleri yeniden yükleyin (6.2). |
