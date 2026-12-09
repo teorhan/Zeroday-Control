@@ -14,7 +14,6 @@ Ollama sunucusuna kurulur; proxy ve yönlendirme (redirect) izlenmez.
 """
 
 import argparse
-import asyncio
 from datetime import datetime, timezone
 import hashlib
 import ipaddress
@@ -154,7 +153,7 @@ def chat(url, model, system, user, num_ctx, num_predict, timeout):
                # Sıcaklık 0 + sabit tohum: aynı soru aynı yanıtı verir, rehberdeki örnek çıktılar tekrarlanabilir.
                "options": {"temperature": 0, "seed": 42, "top_p": 0.9, "num_ctx": num_ctx,
                            "num_predict": num_predict, "repeat_penalty": 1.1}}
-    started, stats = time.time(), {}
+    started, stats, parts = time.time(), {}, []
     with _request(url, "/api/chat", payload, timeout) as response:
         for line in response:
             if not line.strip():
@@ -162,11 +161,14 @@ def chat(url, model, system, user, num_ctx, num_predict, timeout):
             event = json.loads(line.decode("utf-8"))
             if "error" in event:
                 raise SystemExit("Ollama hatası: " + str(event["error"]))
-            print(clean(event.get("message", {}).get("content", "")), end="", flush=True)
+            piece = clean(event.get("message", {}).get("content", ""))
+            parts.append(piece)
+            print(piece, end="", flush=True)
             if event.get("done"):
                 stats = event
     seconds = time.time() - started
     print(f"\n\n[{model} · {seconds:.1f} sn · {stats.get('eval_count', '?')} çıktı token]")
+    return "".join(parts)
 
 
 # ---------------------------------------------------------------- bilgi tabanı ve indeks
@@ -319,22 +321,41 @@ def cmd_review(args, documents):
     source_path = Path(args.file)
     source = source_path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
     model_digest(url, args.model)
-    # Open WebUI'deki filtrenin aynısı çalışır: AST adayları + kategori → CWE kartı + LLM01 uyarısı + maskeleme.
-    body = {"messages": [{"role": "user", "content":
-                          f"Bu Python kodunu güvenlik açısından incele ({source_path.name}):\n```python\n{source}\n```"}]}
-
-    async def status(event):
-        print("Durum:", event.get("data", {}).get("description", ""))
-
-    asyncio.run(engine.Filter().inlet(body, __event_emitter__=status))
-    prompt = body["messages"][0]["content"]
-    cards = sorted(set(re.findall(r'<kaynak belge="([^"]+)">', prompt)))
+    # Open WebUI'deki filtrenin motoru çalışır: AST adayları + kategori → CWE kartı + LLM01 uyarısı + maskeleme.
+    # Fark: 3B model tek mesajda birden çok adaya güvenilir karar veremediği için adaylar varsayılan olarak
+    # tek tek sorulur (--batch-size 1; ölçüm: engine.review_messages belgesi).
+    text = f"Bu Python kodunu güvenlik açısından incele ({source_path.name}):\n```python\n{source}\n```"
+    messages, count = engine.review_messages(text, source, args.batch_size, args.max_candidates,
+                                             knowledge=True, max_knowledge_chars=args.max_chars)
+    description = f"AST ön analizi: {count} inceleme adayı bulundu (kod çalıştırılmadı)."
+    injections = engine.instruction_like_comments(source)
+    if injections:
+        description += (" ⚠️ OWASP LLM01: satır " + ", ".join(str(i["satir"]) for i in injections)
+                        + " incelemeyi yönlendirmeye çalışıyor; dikkate alınmadı.")
+    if len(messages) > 1:
+        description += f" Adaylar {len(messages)} grupta ({args.batch_size}'er) incelenecek."
+    print("Durum:", description)
+    cards = sorted({doc for m in messages for doc in re.findall(r'<kaynak belge="([^"]+)">', m)})
     print("CWE kartları (AST kategorisinden):", ", ".join(cards) or "yok")
-    if args.show_prompt:
-        print("\n===== MODELE GİDEN KULLANICI MESAJI =====\n" + prompt + "\n=========================================")
-    print()
-    chat(url, args.model, system_prompt(), prompt, args.num_ctx, args.num_predict, args.timeout)
+    answers = []
+    for number, prompt in enumerate(messages, 1):
+        if args.show_prompt:
+            print("\n===== MODELE GİDEN KULLANICI MESAJI =====\n" + prompt + "\n=========================================")
+        if len(messages) > 1:
+            print(f"\n----- Grup {number}/{len(messages)} -----")
+        print()
+        answers.append(chat(url, args.model, system_prompt(), prompt, args.num_ctx, args.num_predict, args.timeout))
+    if len(messages) > 1:
+        print("\n" + verdict_summary("\n".join(answers)))
     return 0
+
+
+def verdict_summary(answer):
+    """Gruplu incelemenin sonunda deterministik özet: model kararlarını sayar (modelden yeni metin istenmez)."""
+    verdicts = re.findall(r"^\**Karar:?\**:?\s*\**\s*(Risk|Güvenli|Belirsiz)\b", answer, re.M | re.I)
+    counts = {name: sum(v.lower() == name.lower() for v in verdicts) for name in ("Risk", "Güvenli", "Belirsiz")}
+    return ("Özet: " + ", ".join(f"{n} {c}" for n, c in counts.items()) + f" (toplam {len(verdicts)} karar). "
+            "Statik analizdir; insan incelemesi gerekir.")
 
 
 def doc_rank(order, chunks, expected):
@@ -417,6 +438,10 @@ def build_parser():
         p.add_argument("--num-predict", type=int, default=1536)
         p.add_argument("--timeout", type=int, default=600)
         p.add_argument("--show-prompt", action="store_true", help="modele giden zenginleştirilmiş mesajı da yazdır")
+        if name == "review":
+            p.add_argument("--batch-size", type=int, default=1,
+                           help="modele tek seferde sorulacak aday sayısı (0: hepsi tek mesajda)")
+            p.add_argument("--max-candidates", type=int, default=30, help="incelenecek en fazla aday sayısı")
     p = sub.add_parser("eval", help="geri getirme kalitesini ölç")
     p.add_argument("--questions", nargs="*")
     p.add_argument("--output")

@@ -190,6 +190,14 @@ class FilterRegressionTests(unittest.TestCase):
         risky, _ = self.inlet((ROOT / "openwebui" / "examples" / "sql_injection.py").read_text(encoding="utf-8"))
         self.assertNotIn("AST ön değerlendirmesi", risky)
 
+    def test_game_randomness_is_hinted_safe_but_token_is_not(self):
+        dice, _ = self.inlet("```python\nimport random\n\ndef roll_dice():\n    return random.randint(1, 6)\n```")
+        self.assertIn("güvenlik amacıyla (token", dice)
+        token, _ = self.inlet("```python\nimport random\n\ndef reset_token():\n"
+                              "    return ''.join(random.choice('abc') for _ in range(32))\n```")
+        self.assertIn("Güvenlik amaçlı zayıf rastgelelik", token)
+        self.assertNotIn("AST ön değerlendirmesi", token)
+
     def test_llm01_warning_is_in_status_event(self):
         _, events = self.inlet((ROOT / "openwebui" / "examples" / "command_injection.py").read_text(encoding="utf-8"))
         self.assertIn("OWASP LLM01: satır 5", events[-1]["data"]["description"])
@@ -200,6 +208,62 @@ class FilterRegressionTests(unittest.TestCase):
         self.assertLess(content.index("[/ZERODAY_KB]"), content.index(question))
         self.assertTrue(content.endswith(self.module.QA_HINT))
         self.assertEqual(self.inlet(content)[0], content)
+
+    BATCH_SOURCE = (
+        "import hashlib, pickle, random, subprocess, yaml\n\n"
+        "def a(db, name):\n    return db.execute(f\"SELECT * FROM u WHERE n = '{name}'\").fetchall()\n\n"
+        "def b(db, name):\n    return db.execute(\"SELECT * FROM u WHERE n = ?\", (name,)).fetchall()\n\n"
+        "def c(host):\n    return subprocess.run(\"ping \" + host, shell=True)\n\n"
+        "def d(blob):\n    return pickle.loads(blob)\n\n"
+        "def e(pw):\n    return hashlib.md5(pw.encode()).hexdigest()\n\n"
+        "def f(expr):\n    return eval(expr)\n\n"
+        "def g(text):\n    return yaml.load(text, Loader=yaml.Loader)\n")
+
+    def test_small_review_is_one_message_identical_to_filter(self):
+        source = (ROOT / "openwebui" / "examples" / "sql_injection.py").read_text(encoding="utf-8")
+        text = f"```python\n{source}```"
+        messages, count = self.module.review_messages(text, source, batch_size=3, max_candidates=15)
+        self.assertEqual((len(messages), count), (1, 1))
+        self.assertEqual(messages[0], self.inlet(text)[0])
+
+    def test_review_is_split_into_batches_with_own_cards(self):
+        messages, count = self.module.review_messages("kod", self.BATCH_SOURCE, batch_size=3)
+        self.assertEqual((count, len(messages)), (7, 3))
+        headers = [re.findall(r"^### .*Satır (\d+)", m, re.M) for m in messages]
+        self.assertEqual([len(h) for h in headers], [3, 3, 1])
+        lines = [int(x) for h in headers for x in h]
+        self.assertEqual(len(lines), len(set(lines)), "her aday bir kez sorulmalı")
+        for number, message in enumerate(messages, 1):
+            with self.subTest(group=number):
+                self.assertIn("GRUPLU İNCELEME", message)
+                self.assertIn("özet yazma", message)
+                self.assertNotIn('"**Özet:**"', message)
+                self.assertNotIn("bağlam sınırı nedeniyle", message)
+        # Her grup kendi adaylarının CWE kartlarını taşır (eskiden yalnız ilk 3 kategorinin kartı gidiyordu).
+        cards = {p.name.split("-")[0] + "-" + p.name.split("-")[1]
+                 for p in (ROOT / "openwebui" / "knowledge" / "cwe").glob("CWE-*.md")}
+        checked = 0
+        for message in messages:
+            for cwe in re.findall(r"^### .*?\((CWE-\d+),", message, re.M):
+                if cwe in cards:
+                    checked += 1
+                    self.assertIn(f'<kaynak belge="cwe/{cwe}-', message)
+        self.assertGreaterEqual(checked, 5)
+
+    def test_batch_size_zero_keeps_single_message(self):
+        messages, count = self.module.review_messages("kod", self.BATCH_SOURCE, batch_size=0)
+        self.assertEqual((len(messages), count), (1, 7))
+        self.assertIn('"**Özet:**"', messages[0])
+
+    def test_candidate_limit_is_reported(self):
+        messages, count = self.module.review_messages("kod", self.BATCH_SOURCE, batch_size=3, max_candidates=4)
+        self.assertEqual((count, len(messages)), (7, 2))
+        self.assertIn("+3 aday sınır nedeniyle incelenmedi", messages[-1])
+
+    def test_cli_verdict_summary_counts_model_verdicts(self):
+        answer = "### A\nKarar: Risk\n\n### B\n**Karar:** Güvenli\n\n### C\nKarar: Belirsiz\n### D\nKarar: Risk"
+        summary = load_cli().verdict_summary(answer)
+        self.assertIn("Risk 2, Güvenli 1, Belirsiz 1 (toplam 4 karar)", summary)
 
     def test_model_params_are_reproducible(self):
         params = json.loads(build_openwebui.MODEL_OUTPUT.read_text(encoding="utf-8"))[0]["params"]
