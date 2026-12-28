@@ -30,7 +30,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     U([Kullanıcı: Python kodu veya güvenlik sorusu]) --> F{"Zeroday AST Filtresi<br/>(Open WebUI Function, inlet)"}
-    F -- "```python``` bloğu yok" --> KQ["Filtre içi RAG: Türkçe uyumlu BM25<br/>+ eş anlamlılar → en ilgili 3 bölüm"]
+    F -- "Python bloğu yok" --> KQ["Filtre içi RAG: Türkçe uyumlu BM25<br/>+ eş anlamlılar → en ilgili 3 bölüm"]
     KQ --> QA["[ZERODAY_KB] + soru-cevap kipi ipucu"]
     F -- "kod var" --> P["ast.parse — kod ÇALIŞTIRILMAZ"]
     P --> C["risk_candidates: 17 kategori<br/>SQLi, komut, kod, SSRF, XXE, Zip Slip, JWT..."]
