@@ -10,7 +10,7 @@ flowchart TD
     K[("knowledge/*.md<br/>46 belge")] --> S["## bölümlerine böl<br/>uzun bölüm: chunk 1000 / overlap 100"]
     S --> E["Ollama /api/embed<br/>nomic-embed-text · search_document:"]
     E --> IX[("index/zeroday-index.json<br/>161 parça × 768 boyut<br/>+ model digest + bilgi tabanı SHA-256")]
-    Q([python3 zeroday_rag.py ask &quot;soru&quot;]) --> X["Eş anlamlı genişletme<br/>şifre → parola, password"]
+    Q(["python3 zeroday_rag.py ask #quot;soru#quot;"]) --> X["Eş anlamlı genişletme<br/>şifre → parola, password"]
     X --> QE["Ollama /api/embed<br/>search_query:"]
     QE --> D["Kosinüs (dense)"]
     Q --> B["Türkçe BM25<br/>6 karakter kök + eş anlamlılar"]
