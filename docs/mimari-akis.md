@@ -1,74 +1,74 @@
-# Zeroday Guard — Mimari Akış Şeması
+# Zeroday Guard — Architectural Flowcharts
 
-Etkileşimli bağımlılık grafiği: [graphify-out/graph.html](../graphify-out/graph.html) (v7, 454 düğüm) ·
-önceki sürüm: [graphify-out/before/graph.html](../graphify-out/before/graph.html) (v6, 294 düğüm).
+Interactive dependency graph: [graphify-out/graph.html](../graphify-out/graph.html) (v7, 454 nodes) ·
+previous version: [graphify-out/before/graph.html](../graphify-out/before/graph.html) (v6, 294 nodes).
 
-## 0. rag.zip — Ollama ile gömme ve CLI (Ubuntu / WSL)
+## 0. rag.zip — Embedding with Ollama and CLI (Ubuntu / WSL)
 
 ```mermaid
 flowchart TD
-    K[("knowledge/*.md<br/>46 belge")] --> S["## bölümlerine böl<br/>uzun bölüm: chunk 1000 / overlap 100"]
+    K[("knowledge/*.md<br/>46 documents")] --> S["Split by ## sections<br/>long sections: chunk 1000 / overlap 100"]
     S --> E["Ollama /api/embed<br/>nomic-embed-text · search_document:"]
-    E --> IX[("index/zeroday-index.json<br/>161 parça × 768 boyut<br/>+ model digest + bilgi tabanı SHA-256")]
-    Q(["python3 zeroday_rag.py ask #quot;soru#quot;"]) --> X["Eş anlamlı genişletme<br/>şifre → parola, password"]
+    E --> IX[("index/zeroday-index.json<br/>161 chunks × 768 dimensions<br/>+ model digest + knowledge base SHA-256")]
+    Q([python3 zeroday_rag.py ask &quot;question&quot;]) --> X["Synonym expansion<br/>şifre → parola, password"]
     X --> QE["Ollama /api/embed<br/>search_query:"]
-    QE --> D["Kosinüs (dense)"]
-    Q --> B["Türkçe BM25<br/>6 karakter kök + eş anlamlılar"]
+    QE --> D["Cosine similarity (dense)"]
+    Q --> B["Turkish BM25<br/>6-character stemming + synonyms"]
     IX --> D
     IX --> B
-    D --> R["Ağırlıklı RRF<br/>dense 1 · BM25 3 → ilk 3 bölüm"]
+    D --> R["Weighted RRF<br/>dense 1 · BM25 3 → top 3 sections"]
     B --> R
-    R --> P["[ZERODAY_KB] kaynaklar → Soru (en sonda)"]
-    CODE([python3 zeroday_rag.py review kod.py]) --> F["zeroday_ast_filter.Filter.inlet<br/>Open WebUI filtresinin aynısı"]
+    R --> P["[ZERODAY_KB] sources → Question (at the end)"]
+    CODE([python3 zeroday_rag.py review kod.py]) --> F["zeroday_ast_filter.Filter.inlet<br/>Same filter as Open WebUI"]
     P --> L["qwen2.5:3b · /api/chat<br/>temperature 0 · seed 42"]
     F --> L
-    L --> O([Düz metin yanıt + kaynak listesi])
+    L --> O([Plain-text response + source list])
 ```
 
-## 1. Open WebUI teslimi (ders teslimi)
+## 1. Open WebUI Version (Course Submission)
 
 ```mermaid
 flowchart TD
-    U([Kullanıcı: Python kodu veya güvenlik sorusu]) --> F{"Zeroday AST Filtresi<br/>(Open WebUI Function, inlet)"}
-    F -- "Python bloğu yok" --> KQ["Filtre içi RAG: Türkçe uyumlu BM25<br/>+ eş anlamlılar → en ilgili 3 bölüm"]
-    KQ --> QA["[ZERODAY_KB] + soru-cevap kipi ipucu"]
-    F -- "kod var" --> P["ast.parse — kod ÇALIŞTIRILMAZ"]
-    P --> C["risk_candidates: 17 kategori<br/>SQLi, komut, kod, SSRF, XXE, Zip Slip, JWT..."]
-    P --> I["LLM01 tespiti:<br/>AI'yı yönlendiren yorumlar"]
-    C --> KC["Kategori → CWE kartı yönlendirme<br/>(Yanlış alarm · Güvenli örnek · Düzeltme)"]
-    C --> M["Gizli değer maskeleme (LLM02)"]
+    U([User: Python code or security question]) --> F{"Zeroday AST Filter<br/>(Open WebUI Function, inlet)"}
+    F -- "No Python code block" --> KQ["In-filter RAG: Turkish-compatible BM25<br/>+ synonyms → top 3 relevant sections"]
+    KQ --> QA["[ZERODAY_KB] + question-answering mode hint"]
+    F -- "Code present" --> P["ast.parse — code is NOT EXECUTED"]
+    P --> C["risk_candidates: 17 categories<br/>SQLi, command injection, code injection, SSRF, XXE, Zip Slip, JWT..."]
+    P --> I["LLM01 detection:<br/>Comments attempting to manipulate the AI"]
+    C --> KC["Category → CWE card routing<br/>(False positive · Safe example · Remediation)"]
+    C --> M["Secret masking (LLM02)"]
     I --> B
     KC --> B
-    M --> B["[ZERODAY_KB] + [ZERODAY_AST_FACTS]<br/>satır · CWE · OWASP · AST gerekçesi · yanıt iskeleti"]
+    M --> B["[ZERODAY_KB] + [ZERODAY_AST_FACTS]<br/>line · CWE · OWASP · AST rationale · response template"]
     QA --> R
-    B --> R["Open WebUI RAG: 46 belge<br/>Ollama gömme (nomic-embed-text) + BM25 hybrid, top-3"]
-    R --> L["qwen2.5:3b (Ollama, CPU)<br/>+ sistem talimatı (2 kip)"]
-    L --> O([Yanıt: Risk / Güvenli / Belirsiz + CWE + düzeltme + kaynak])
+    B --> R["Open WebUI RAG: 46 documents<br/>Ollama embeddings (nomic-embed-text) + BM25 hybrid, top-3"]
+    R --> L["qwen2.5:3b (Ollama, CPU)<br/>+ system instructions (2 modes)"]
+    L --> O([Response: Risky / Safe / Uncertain + CWE + remediation + sources])
 ```
 
-## 2. Streamlit iki ajanlı tarama
+## 2. Streamlit Dual-Agent Security Scanning
 
 ```mermaid
 flowchart TD
-    A([.py yükle]) --> V["validate_source<br/>boyut · encoding · ast.parse · MemoryError koruması"]
-    V --> CH["make_chunks: AST sınırlı parçalar<br/>global satır numarası korunur"]
-    V --> CA["find_candidates: AST adayları"]
+    A([Upload .py file]) --> V["validate_source<br/>size · encoding · ast.parse · MemoryError protection"]
+    V --> CH["make_chunks: AST-bounded chunks<br/>global line numbers preserved"]
+    V --> CA["find_candidates: AST candidates"]
     CH --> LOOP
     CA --> LOOP
-    subgraph LOOP ["Her parça (bütçe: 1800 sn / 400 çağrı — LLM10)"]
-        AN["Security Analyzer<br/>aday başına risk/safe/uncertain"] --> CO["consistency.check_decision<br/>koruma iddiası AST ile doğrulanır (LLM01)"]
-        CO --> EV["check_evidence<br/>satır satır kaynak eşleşmesi"]
+    subgraph LOOP ["Each chunk (budget: 1800 sec / 400 calls — LLM10)"]
+        AN["Security Analyzer<br/>risk/safe/uncertain per candidate"] --> CO["consistency.check_decision<br/>claimed protection verified against AST (LLM01)"]
+        CO --> EV["check_evidence<br/>line-by-line source matching"]
         EV --> VE["Security Verifier<br/>code_is_risky: true/false/null"]
-        VE -- "belirsiz / ret" --> RE["Tek yeniden inceleme"]
+        VE -- "uncertain / rejected" --> RE["Single re-evaluation"]
         RE --> AN
     end
-    LOOP --> GR["grounding: kategori ↔ AST işlemi<br/>sabit sorgu/komut → ret"]
+    LOOP --> GR["grounding: category ↔ AST operation<br/>constant query/command → rejection"]
     GR --> DD["deduplicate"]
     DD --> MS["mask_secrets (LLM02) · model digest (LLM03)"]
-    MS --> RP([JSON / TXT rapor + Streamlit görünümü])
+    MS --> RP([JSON / TXT report + Streamlit interface])
 ```
 
-## 3. Tek kaynak → üretilen teslim dosyaları
+## 3. Single Source → Generated Submission Files
 
 ```mermaid
 flowchart LR
@@ -81,7 +81,7 @@ flowchart LR
     SP[openwebui/model/system-prompt.md] --> BLD
     BLD{{build_openwebui.py}} --> FO[openwebui/functions/zeroday_ast_filter.py]
     BLD --> MO[openwebui/model/zeroday-guard.json]
-    FO -. "test: senkron + exec/ağ yok" .-> TS[(tests/test_openwebui.py)]
+    FO -. "test: synchronized + no exec/network access" .-> TS[(tests/test_openwebui.py)]
     MO -.-> TS
     FO --> ZIP{{build_rag_zip.py}}
     MO --> ZIP
@@ -89,5 +89,5 @@ flowchart LR
     CLI[openwebui/cli/zeroday_rag.py] --> ZIP
     TU[openwebui/TUTORIAL.md] --> ZIP
     ZIP --> RZ[(rag.zip)]
-    RZ -. "test: içerik senkron, 46 belge, yerel yol/gizli yok" .-> TS2[(tests/test_rag_package.py)]
+    RZ -. "test: synchronized content, 46 documents, no local paths/secrets" .-> TS2[(tests/test_rag_package.py)]
 ```
