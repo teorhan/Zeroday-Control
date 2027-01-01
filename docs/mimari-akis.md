@@ -10,7 +10,7 @@ flowchart TD
     K[("knowledge/*.md<br/>46 documents")] --> S["Split by ## sections<br/>long sections: chunk 1000 / overlap 100"]
     S --> E["Ollama /api/embed<br/>nomic-embed-text · search_document:"]
     E --> IX[("index/zeroday-index.json<br/>161 chunks × 768 dimensions<br/>+ model digest + knowledge base SHA-256")]
-    Q([python3 zeroday_rag.py ask &quot;question&quot;]) --> X["Synonym expansion<br/>şifre → parola, password"]
+   Q(["python3 zeroday_rag.py ask 'question'"]) --> X["Synonym expansion<br/>şifre → parola, password"]
     X --> QE["Ollama /api/embed<br/>search_query:"]
     QE --> D["Cosine similarity (dense)"]
     Q --> B["Turkish BM25<br/>6-character stemming + synonyms"]
