@@ -1,85 +1,85 @@
-# Zeroday Guard — Ollama + RAG ile Çevrimdışı Python Güvenlik İncelemesi
+# Zeroday Guard — Offline Python Security Analysis with Ollama + RAG
 
-Python kodunu **çalıştırmadan** inceleyen, CPU'da çalışan yerel bir güvenlik asistanı. Üç parçadan oluşur:
-`qwen2.5:3b` dil modeli (Ollama), OWASP/CWE tabanlı bir RAG bilgi tabanı (`nomic-embed-text` ile gömülür)
-ve kodu `ast.parse` ile tarayıp satır, CWE ve OWASP olgularını modele veren bir AST ön analizi.
+A local, CPU-based security assistant that analyzes Python code **without executing it**. It consists of three components:
+the `qwen2.5:3b` language model (Ollama), an OWASP/CWE-based RAG knowledge base (embedded using `nomic-embed-text`),
+and an AST pre-analysis module that scans code using `ast.parse` and provides line numbers, CWE identifiers, and OWASP findings to the model.
 
-## Grup bilgileri
+## Group Information
 
 | | |
 | --- | --- |
-| Ders | Secure Coding — Gazi Üniversitesi, 2026–2027 Güz |
-| Grup No | Grup 2 |
-| Lisans | [MIT](LICENSE) |
+| Course | Secure Coding — Gazi University, Fall 2026–2027 |
+| Group No. | Group 2 |
+| License | [MIT](LICENSE) |
 
-| Ad Soyad | Öğrenci No |
-| --- | --- | 
+| Full Name | Student ID |
+| --- | --- |
 | Bedirhan Yigit | 22118080025 |
 | Taha Emre Orhan | 22118080051 |
-| Mehmet Mete Köksal | 24118080026  | 
+| Mehmet Mete Köksal | 24118080026 |
 
-## Teslim
+## Submission
 
-| Dosya | İçerik |
+| File | Contents |
 | --- | --- |
-| **[rag.zip](rag.zip)** | RAG teslim paketi: 46 belgelik bilgi tabanı, RAG uygulaması (`zeroday_rag.py`), Open WebUI filtresi ve model tanımı, soru setleri, örnekler |
-| **[openwebui/TUTORIAL.md](openwebui/TUTORIAL.md)** | Zip içindeki rehber: Ollama ve Ubuntu WSL'de RAG'ın nasıl gömüleceği ve çalıştırılacağı (how to implement), gerçek örnek çıktılar, Open WebUI kurulumu |
+| **[rag.zip](rag.zip)** | RAG submission package: a 46-document knowledge base, RAG application (`zeroday_rag.py`), Open WebUI filter and model definition, question sets, and examples |
+| **[openwebui/TUTORIAL.md](openwebui/TUTORIAL.md)** | Guide included in the ZIP archive: instructions for embedding and running the RAG system with Ollama on Ubuntu WSL, actual output examples, and Open WebUI setup |
 
-Gereken modeller: `qwen2.5:3b` (1.9 GB) ve `nomic-embed-text` (274 MB). Kod-özel (coder) veya büyük model
-kullanılmaz; GPU gerekmez.
+Required models: `qwen2.5:3b` (1.9 GB) and `nomic-embed-text` (274 MB). No code-specialized (coder) or large language model is used; no GPU is required.
 
-## Hızlı başlangıç (Ubuntu / WSL)
+## Quick Start (Ubuntu / WSL)
 
 ```bash
 ollama pull qwen2.5:3b && ollama pull nomic-embed-text
 unzip rag.zip && cd rag
-python3 zeroday_rag.py index                                   # bilgi tabanını Ollama ile göm
-python3 zeroday_rag.py ask "pickle.loads neden tehlikelidir?"  # RAG ile soru-cevap
-python3 zeroday_rag.py review examples/sql_injection.py        # AST + RAG ile kod incelemesi
+python3 zeroday_rag.py index                                   # Embed the knowledge base using Ollama
+python3 zeroday_rag.py ask "pickle.loads neden tehlikelidir?"  # RAG-based question answering
+python3 zeroday_rag.py review examples/sql_injection.py        # AST + RAG code review
 ```
 
-Open WebUI (Docker) kurulumu için: [TUTORIAL.md › 6](openwebui/TUTORIAL.md#6-aynı-ragı-open-webuide-kullanma-docker).
+For Open WebUI (Docker) setup, see [TUTORIAL.md › 6](openwebui/TUTORIAL.md#6-aynı-ragı-open-webuide-kullanma-docker).
 
-## Nasıl çalışır?
+## How It Works
 
 ```
- soru ──► eş anlamlı genişletme ──► nomic-embed-text (Ollama) ──► kosinüs ─┐
-     └──► Türkçe BM25 ──────────────────────────────────────────────────────┴► ağırlıklı RRF ──► ilk 3 bölüm ─┐
- kod  ──► ast.parse (çalıştırılmaz) ──► 17 kategori aday ──► CWE kartı + LLM01 / gizli değer kontrolü ───────┤
-                                                                                                           ▼
-                                                    qwen2.5:3b (CPU) ──► Risk / Güvenli / Belirsiz + düzeltme + kaynak
+ question ──► synonym expansion ──► nomic-embed-text (Ollama) ──► cosine similarity ─┐
+          └──► Turkish BM25 ───────────────────────────────────────────────────────┴► weighted RRF ──► top 3 chunks ─┐
+ code ──► ast.parse (no execution) ──► 17 candidate categories ──► CWE card + LLM01 / secret detection ────────────────┤
+                                                                                                                      ▼
+                                                     qwen2.5:3b (CPU) ──► Risky / Safe / Uncertain + remediation + sources
 ```
 
-Ayrıntılı akış şemaları: [docs/mimari-akis.md](docs/mimari-akis.md). Etkileşimli bağımlılık grafiği:
-[graphify-out/graph.html](graphify-out/graph.html).
+Detailed architecture and flowcharts: [docs/mimari-akis.md](docs/mimari-akis.md).
 
-## Sonuçlar
+Interactive dependency graph: [graphify-out/graph.html](graphify-out/graph.html).
 
-| Ölçüm | Sonuç |
+## Results
+
+| Evaluation | Result |
 | --- | --- |
-| RAG geri getirme, hybrid (holdout: ayarda kullanılmayan 20 soru) | hit@1 0.75 · hit@3 0.95 · hit@5 1.0 |
-| Kod tarama (Streamlit, 40 dosyalık koleksiyon) | 20 açığın 17'si doğru tür ve satırla; güvenli dosyalarda destekli yanlış alarm %0 |
-| OWASP LLM Top 10 önlemleri | LLM01 prompt injection tespiti, LLM02 gizli değer maskeleme, LLM03 model digest, LLM05 düz metin çıktı, LLM10 süre/çağrı bütçesi |
+| Hybrid RAG retrieval (holdout: 20 questions not used during tuning) | hit@1 0.75 · hit@3 0.95 · hit@5 1.0 |
+| Code scanning (Streamlit, 40-file collection) | 17 out of 20 vulnerabilities identified with the correct type and line number; 0% evidence-supported false alarms in safe files |
+| OWASP LLM Top 10 mitigations | LLM01 prompt injection detection, LLM02 secret masking, LLM03 model digest verification, LLM05 plain-text output, LLM10 time and call budgets |
 
-Ayrıntılar: [evaluation_results/README.md](evaluation_results/README.md) ve [projebilgisi.md](projebilgisi.md).
+For further details, see [evaluation_results/README.md](evaluation_results/README.md) and [projebilgisi.md](projebilgisi.md).
 
-## Depo yapısı
+## Repository Structure
 
-| Yol | Açıklama |
+| Path | Description |
 | --- | --- |
-| `openwebui/knowledge/` | RAG bilgi tabanı (OWASP Top 10, OWASP LLM Top 10 2025, CWE kartları, cheat sheet'ler) |
-| `openwebui/cli/zeroday_rag.py` | Bağımsız RAG uygulaması (yalnız Python standart kütüphanesi) |
-| `openwebui/functions/zeroday_ast_filter.py` | Open WebUI filtresi (üretilir: `build_openwebui.py`) |
-| `openwebui/model/` | Open WebUI model tanımı ve sistem talimatı |
-| `taxonomy.py`, `risk_candidates.py`, `source_context.py`, `grounding.py`, `knowledge_retrieval.py` | AST motoru ve geri getirme (filtre ile CLI'nin ortak kaynağı) |
-| `app.py`, `pipeline.py`, `analyzer.py`, `verifier.py` | Streamlit iki ajanlı tarayıcı |
-| `build_openwebui.py`, `build_rag_zip.py` | Teslim dosyalarını kaynaktan üretir |
-| `rag_eval.py`, `owui_e2e.py`, `evaluate.py` | Ölçüm araçları |
-| `tests/` | Birim testleri (model gerektirmez) |
+| `openwebui/knowledge/` | RAG knowledge base (OWASP Top 10, OWASP LLM Top 10 2025, CWE cards, and cheat sheets) |
+| `openwebui/cli/zeroday_rag.py` | Standalone RAG application (Python standard library only) |
+| `openwebui/functions/zeroday_ast_filter.py` | Open WebUI filter (generated by `build_openwebui.py`) |
+| `openwebui/model/` | Open WebUI model definition and system instructions |
+| `taxonomy.py`, `risk_candidates.py`, `source_context.py`, `grounding.py`, `knowledge_retrieval.py` | AST engine and retrieval components (shared source for the filter and CLI) |
+| `app.py`, `pipeline.py`, `analyzer.py`, `verifier.py` | Streamlit dual-agent security scanner |
+| `build_openwebui.py`, `build_rag_zip.py` | Generate submission files from source |
+| `rag_eval.py`, `owui_e2e.py`, `evaluate.py` | Evaluation tools |
+| `tests/` | Unit tests (no model required) |
 
-## Ek: Streamlit sürümü
+## Appendix: Streamlit Version
 
-Aynı motorun iki ajanlı (Analyzer → Verifier) dosya yükleme arayüzü. Python 3.11 veya üzeri gerekir.
+A file upload interface built on the same engine, using a dual-agent architecture (Analyzer → Verifier). Python 3.11 or later is required.
 
 ```powershell
 python -m venv .venv
@@ -87,23 +87,25 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py          # http://127.0.0.1:8501
 ```
 
-Bir `.py` dosyası yükleyip **Analiz Et**'e basın. Örnek olarak `tests/sql_injection_example.py`
-kullanılabilir. **Örnek dosyaları doğrudan çalıştırmayın, yalnız uygulamaya yükleyin.**
-"Yetersiz kanıt" kesin tespit değildir. Bulgu çıkmaması da kodun güvenli olduğunu garanti etmez.
+Upload a `.py` file and click **Analiz Et** (Analyze). The `tests/sql_injection_example.py` file can be used as an example.
 
-## Geliştirici komutları
+**Do not execute the example files directly; only upload them to the application.**
+
+An "Insufficient evidence" result does not constitute a confirmed finding. The absence of findings does not guarantee that the code is secure.
+
+## Developer Commands
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"   # model gerektirmez
-.\.venv\Scripts\python.exe build_openwebui.py                              # filtre + model JSON'u yeniden üret
-.\.venv\Scripts\python.exe build_rag_zip.py                                # rag.zip'i yeniden üret
-.\.venv\Scripts\python.exe openwebui\cli\zeroday_rag.py eval               # RAG geri getirme ölçümü
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"   # No model required
+.\.venv\Scripts\python.exe build_openwebui.py                              # Regenerate the filter and model JSON
+.\.venv\Scripts\python.exe build_rag_zip.py                                # Regenerate rag.zip
+.\.venv\Scripts\python.exe openwebui\cli\zeroday_rag.py eval               # Evaluate RAG retrieval
 ```
 
-`taxonomy.py`, `grounding.py`, `source_context.py`, `risk_candidates.py`, `knowledge_retrieval.py`,
-`openwebui/src/filter_body.py` veya bilgi tabanı değişirse önce `build_openwebui.py`, sonra
-`build_rag_zip.py` çalıştırılmalıdır. Testler güncel olmayan dosyaları yakalar.
+If `taxonomy.py`, `grounding.py`, `source_context.py`, `risk_candidates.py`, `knowledge_retrieval.py`,
+`openwebui/src/filter_body.py`, or the knowledge base is modified, run `build_openwebui.py` first,
+followed by `build_rag_zip.py`. The tests detect outdated generated files.
 
-## Lisans
+## License
 
-[MIT](LICENSE) © 2026 Bedirhan Yigit, Taha Emre Orhan, Mehmet Mete Köksal — Zeroday-Control, Grup 2
+[MIT](LICENSE) © 2026 Bedirhan Yigit, Taha Emre Orhan, Mehmet Mete Köksal — Zeroday-Control, Group 2
